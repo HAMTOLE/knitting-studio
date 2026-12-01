@@ -448,7 +448,7 @@ async function boot() {
     // Worker 가 아직 /knitting 을 모르거나 네트워크 문제 → 예시 화면
     loadDemo(err.code === 404 || /not|404|새 코드/i.test(err.message)
       ? 'Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록이 떠요.'
-      : '노션에 연결하지 못했어요. 예시 데이터로 보고 있어요.');
+      : '노션 Worker 에 연결하지 못했어요 — 아직 Deploy 전이거나 네트워크 문제예요. 지금은 예시 데이터로 보고 있어요.');
   }
 }
 
@@ -1311,7 +1311,7 @@ async function tryGate() {
     } catch (err) {
       if (err.code === 401) { showGate(''); }
       else if (err.code === 404) loadDemo('Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록과 열람 키 화면이 나타나요.');
-      else loadDemo('노션 연결 전이라 예시 데이터로 보고 있어요.');
+      else loadDemo('노션 Worker 에 연결하지 못했어요 — 아직 Deploy 전이거나 네트워크 문제예요. 지금은 예시 데이터로 보고 있어요.');
       return;
     }
   }
