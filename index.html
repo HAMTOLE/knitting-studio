@@ -531,6 +531,17 @@ function specFor(name) {
   const n = String(name || '');
   return S.specs.find((p) => (p.match || []).some((m) => n && (n.includes(m) || m.includes(n))));
 }
+/* "아임울2," 처럼 끝에 남은 쉼표·가운데점을 지운다 */
+const clean = (v) => String(v == null ? '' : v).replace(/[\s,·]+$/, '').trim();
+/* 수량 글("2볼 (...)" "대략 3개 분량")에서 잔여량만 짧게 */
+function shortAmount(text) {
+  const t = String(text || '').trim();
+  if (!t) return '';
+  const all = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(볼|콘|타래|개)/g)];
+  if (!all.length) return t.length > 10 ? t.slice(0, 9) + '…' : t;
+  const last = all[all.length - 1];
+  return (/대략|약|쯤/.test(t) ? '약 ' : '') + last[1] + last[2];
+}
 function findProj(id) { return (S.data.projects || []).find((p) => p.id === id) || null; }
 function findPat(id) { return (S.data.patterns || []).find((p) => p.id === id) || null; }
 function findYarn(id) { return (S.data.yarns || []).find((y) => y.id === id) || null; }
@@ -726,6 +737,13 @@ function renderAll() {
 function stepsOf(pid) { return (S.data.steps && S.data.steps[pid]) || []; }
 function checkedCount(steps) { return steps.filter((s) => s.checked).length; }
 function nextStepOf(steps) { return steps.find((s) => !s.checked) || null; }
+function barHtml(steps) {
+  const total = steps.length;
+  if (!total) return `<p class="tiny muted" style="margin:9px 0 0">아직 단계가 없어요 — 템플릿으로 시작해 보세요.</p>`;
+  const done = checkedCount(steps);
+  const pct = Math.round((done / total) * 100);
+  return `<div class="bar"><i style="width:${pct}%"></i><span>${done}/${total} · ${pct}%</span></div>`;
+}
 
 /* 작품 분류: 준비 / 뜨는 중 / 마무리 중 / 완료 / 중지 */
 function bucketOf(p) {
@@ -813,10 +831,9 @@ function workCard(p, bucket) {
   const next = nextStepOf(steps);
   const done = checkedCount(steps);
   const total = steps.length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
   const pat = findPatternFor(p.title);
   const gauge = pat && pat.gauge;
-  const sub = [p.subYarn, p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [p.origYarn, p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
+  const sub = [clean(p.subYarn), p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [clean(p.origYarn), p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
   const banner = next
     ? `<div class="next ${bucket === 'finishing' ? 'warm' : ''}">
          <span class="lab">다음 할 일 :</span>
@@ -840,7 +857,7 @@ function workCard(p, bucket) {
         </div>
         <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
         <p class="sub">${esc(sub)}</p>
-        <div class="bar"><i style="width:${pct}%"></i><span>${done}/${total} · ${pct}%</span></div>
+        ${barHtml(steps)}
       </div>
     </div>
     <div class="steps">
@@ -872,7 +889,7 @@ function prepCard(p) {
   const done = checkedCount(steps);
   const pat = findPatternFor(p.title);
   const gauge = pat && pat.gauge;
-  const sub = [p.subYarn, p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [p.origYarn, p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
+  const sub = [clean(p.subYarn), p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [clean(p.origYarn), p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
   return `<article class="card proj">
     <div class="next" style="background:#5E4B33">
       <span class="lab">다음 할 일 :</span>
@@ -949,12 +966,13 @@ function yarnCard(y) {
   if (y.m) specs.push(['총 길이', fmt(y.m) + 'm']);
   if (y.g) specs.push(['총 무게', fmt(y.g) + 'g']);
   if (y.weightClass) specs.push(['실 굵기', y.weightClass.name]);
-  if (y.amount) specs.push(['잔여량', y.amount]);
+  const left = shortAmount(y.amount);
+  if (left) specs.push(['잔여량', left]);
   const measured = (y.measured || []).map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ');
   return `<article class="card">
     <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
     <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
-    ${y.color || y.amount ? `<p class="sub">${esc([y.color, y.amount].filter(Boolean).join(' · '))}</p>` : ''}
+    ${y.color || y.amount ? `<p class="sub">${esc([clean(y.color), y.amount].filter(Boolean).join(' · '))}</p>` : ''}
     ${specs.length ? `<div class="specs">${specs.map(([k, v]) => `<div><em>${esc(k)}</em><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     ${y.fiber ? `<p class="tiny muted" style="margin:7px 0 0">${esc(y.fiber)}</p>` : ''}
     ${(y.gaugeText || y.needle) ? `<p class="tiny muted" style="margin:4px 0 0">${(y.gaugeText && (y.measured || []).length) ? '라벨 ' : ''}${esc(y.gaugeText)}${y.gaugeText && y.needle ? ' · ' : ''}${esc(y.needle || '')}</p>` : ''}
@@ -1219,7 +1237,7 @@ function renderMatchResult() {
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
         <h3>${esc(String(p.title || '').split(' (')[0])}</h3>
-        <p class="sub">${esc(p.designer || '')} · 원작 ${p.gauge.sts}코×${p.gauge.rows}단 @${esc(p.gauge.needle || '—')} · 100g당 ${f1(p.mPer100g)}m</p>
+        <p class="sub">${esc(p.designer || '')} · 원작 ${p.gauge.sts}코×${p.gauge.rows}단 @${esc(p.gauge.needle || '—')}${p.mPer100g ? ` · 100g당 ${f1(p.mPer100g)}m` : ''}</p>
         <div style="margin-top:4px">${fitTag(r.stsDiff)}${r.classGap >= 2 ? '<span class="tag warn">실 굵기 차이 ' + r.classGap + '단계</span>' : ''}</div>
         <p class="tiny" style="margin:7px 0 0;line-height:1.55">${bestLine}</p>
         <p class="tiny muted" style="margin:4px 0 0">${esc(sizeText)}</p>
