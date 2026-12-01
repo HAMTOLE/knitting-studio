@@ -739,7 +739,7 @@ function checkedCount(steps) { return steps.filter((s) => s.checked).length; }
 function nextStepOf(steps) { return steps.find((s) => !s.checked) || null; }
 function barHtml(steps) {
   const total = steps.length;
-  if (!total) return `<p class="tiny muted" style="margin:9px 0 0">아직 단계가 없어요 — 템플릿으로 시작해 보세요.</p>`;
+  if (!total) return '';
   const done = checkedCount(steps);
   const pct = Math.round((done / total) * 100);
   return `<div class="bar"><i style="width:${pct}%"></i><span>${done}/${total} · ${pct}%</span></div>`;
