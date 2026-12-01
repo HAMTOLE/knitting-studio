@@ -93,6 +93,8 @@
   .chip{background:var(--pill);border-radius:999px;padding:3px 9px;font-size:11.5px;color:#6B562F;font-weight:600}
   .chip.grey{background:#F1ECE1;color:#7B6A52}
   .chip.plain{background:none;padding:0;color:var(--faint);font-weight:500}
+  .chip.pause{background:#F1E3CB;color:#8A6432;border:1px dashed #D9BC86}
+  .chip.pause::before{content:"⏸";font-size:10px;margin-right:3px;vertical-align:1px}
   .when{font-size:11.5px;color:var(--faint)}
   .proj h3{font-size:16.5px;line-height:1.28;letter-spacing:-.2px}
   .proj h3 small{font-family:inherit;font-size:13px;color:var(--sub);font-weight:400}
@@ -160,6 +162,10 @@
     padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#FFFDF6;font-size:12.5px;color:#5D4C39
   }
   .seg button.on{background:var(--ink);color:#FBF3D9;border-color:var(--ink)}
+  .seg.sub{margin-top:-6px;gap:5px}
+  .seg.sub button{padding:6px 10px;font-size:12px;border-radius:999px}
+  .seg.sub .n{font-size:11px;color:var(--faint);margin-left:4px}
+  .seg.sub button.on .n{color:#D8C79F}
 
   /* ---------- results ---------- */
   .verdict{border-left:4px solid var(--accent);padding-left:12px}
@@ -345,6 +351,13 @@
         <button data-g="yarn">실</button>
         <button data-g="project">작품</button>
       </div>
+      <div class="seg sub" id="segProjectStatus" hidden>
+        <button class="on" data-ps="all">전체</button>
+        <button data-ps="진행중">뜨는 중</button>
+        <button data-ps="중단">중지</button>
+        <button data-ps="진행완료">완성</button>
+        <button data-ps="진행대기">시작 전</button>
+      </div>
       <div class="field" style="margin-bottom:10px"><input id="q" placeholder="이름·디자이너·실로 찾기"></div>
       <div id="allList"></div>
     </section>
@@ -391,11 +404,26 @@ const todayIso = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.t
 const d2 = (iso) => { if (!iso) return ''; const s = String(iso).slice(0, 10); return s.slice(5, 7) + '/' + s.slice(8, 10); };
 
 const S = {
-  key: '', demo: false, specs: [], tab: 'studio', group: 'all', q: '',
+  key: '', demo: false, specs: [], tab: 'studio', group: 'all', pstatus: 'all', q: '',
   data: { projects: [], patterns: [], yarns: [], todos: [], steps: {}, photos: {}, today: '' },
   match: null, calc: null, todoOpen: false, newStepFor: null, sheet: null,
 };
 const DEMO_KEY = '__demo__';
+
+/* ---------- 프로젝트 진행상황 ----------
+   노션 「뜨개 프로젝트 기록 DB」의 `진행상황` select 값은 진행대기·진행중·진행완료·중단 네 개이고,
+   Worker `PATCH /knitting/project/:id` 도 이 네 이름만 받는다. 앱 화면에서는 `중단`을 「중지」로 부른다. */
+const PST = {
+  '진행중': { label: '뜨는 중', chip: 'chip' },
+  '중단': { label: '중지', chip: 'chip pause' },
+  '진행완료': { label: '완성', chip: 'chip grey' },
+  '진행대기': { label: '시작 전', chip: 'chip grey' },
+};
+const PST_LABEL = { all: '전체', '진행중': '뜨는 중', '중단': '중지', '진행완료': '완성', '진행대기': '시작 전' };
+function stOf(p) {
+  const st = (p && p.status) || '';
+  return PST[st] || { label: st || '—', chip: 'chip grey' };
+}
 
 /* ---------- 실 스펙 보조 (노션 칸이 비어 있을 때만) ---------- */
 const YARN_SPECS = [
@@ -902,15 +930,33 @@ function renderCalcResult() {
     </div>`;
 }
 
-/* ---------- 모아보기 ---------- */
+/* ---------- 모아보기 · 작품 상태 필터 ---------- */
+function renderProjectStatusSeg() {
+  const box = $('#segProjectStatus');
+  if (!box) return;
+  box.hidden = S.group !== 'project';
+  if (box.hidden) return;
+  const ps = S.data.projects || [];
+  $$('#segProjectStatus button').forEach((b) => {
+    const st = b.dataset.ps;
+    const n = st === 'all' ? ps.length : ps.filter((p) => (p.status || '') === st).length;
+    b.classList.toggle('on', S.pstatus === st);
+    b.innerHTML = esc(PST_LABEL[st] || '전체') + (n ? `<span class="n">${n}</span>` : '');
+  });
+}
+
 function renderAllList() {
   const q = S.q.trim().toLowerCase();
   const g = S.group;
+  renderProjectStatusSeg();
   const items = [];
   const pats = buildPatterns();
   if (g === 'all' || g === 'pattern') pats.forEach((p) => items.push({ kind: 'pattern', o: p }));
   if (g === 'all' || g === 'yarn') buildYarns().forEach((y) => items.push({ kind: 'yarn', o: y }));
-  if (g === 'all' || g === 'project') (S.data.projects || []).forEach((p) => items.push({ kind: 'project', o: p }));
+  if (g === 'all' || g === 'project') (S.data.projects || []).forEach((p) => {
+    if (g === 'project' && S.pstatus !== 'all' && (p.status || '') !== S.pstatus) return;
+    items.push({ kind: 'project', o: p });
+  });
   const filtered = items.filter((it) => {
     if (!q) return true;
     const o = it.o;
@@ -954,14 +1000,20 @@ function renderAllList() {
       </article>`;
     }
     const p = it.o;
-    return `<article class="card">
-      <div class="badges"><span class="chip ${p.status === '진행중' ? '' : 'grey'}">${esc(p.status || '—')}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? d2(p.done) + ' 완료' : ''}</span></div>
+    const st = stOf(p);
+    return `<article class="card" data-cardproj="${p.id}">
+      <div class="badges"><span class="${st.chip}">${esc(st.label)}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? d2(p.done) + ' 완료' : ''}</span></div>
       <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
       <p class="sub">${[p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음'}${p.type ? ' · ' + esc(p.type) : ''}</p>
       ${doneLine(p)}
       ${memoHtml('project', p.id)}
-      ${p.status === '진행대기' ? `<div style="margin-top:7px"><button class="btn sm" data-start="${p.id}">시작하기</button></div>` : ''}
-      ${p.status === '진행완료' ? `<div style="margin-top:8px"><button class="btn sm" data-finish="${p.id}">완성 길이·무게 수정</button></div>` : ''}
+      <div class="row-btns" style="margin-top:7px">
+        <button class="btn sm" data-detail="${p.id}">기록 보기</button>
+        ${p.status === '진행대기' ? `<button class="btn sm" data-start="${p.id}">시작하기</button>` : ''}
+        ${p.status === '진행중' ? `<button class="btn sm" data-pause="${p.id}">잠시 중지</button>` : ''}
+        ${p.status === '중단' ? `<button class="btn sm" data-resume="${p.id}">다시 뜨기</button>` : ''}
+        ${p.status === '진행완료' ? `<button class="btn sm" data-finish="${p.id}">완성 길이·무게 수정</button>` : ''}
+      </div>
       ${p.url ? `<a class="tag" href="${esc(p.url)}" target="_blank" rel="noopener" style="margin-top:8px">노션에서 보기 ↗</a>` : ''}
     </article>`;
   }).join('') : `<div class="empty">찾는 항목이 없어요.</div>`;
@@ -1107,6 +1159,72 @@ async function startProject(pid) {
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요');
 }
 
+/* 중지(노션 `중단`) ↔ 뜨기(노션 `진행중`) — Worker 가 이 두 이름을 그대로 받는다 */
+async function setProjectStatus(pid, status, okMsg) {
+  const p = (S.data.projects || []).find((x) => x.id === pid);
+  if (!p) return;
+  if (S.demo) { p.status = status; renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
+  await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status }) }); await reload(); }, okMsg);
+}
+
+/* ---------- 📄 작품 기록 보기 (모아보기 카드 → 상세 시트) ----------
+   bootstrap 이 주는 프로젝트 속성 + 앱이 가진 도안 스펙(data/patterns.json)으로 보여 준다.
+   사진·단계는 bootstrap이 `진행중` 작품만 읽어 오므로, 없으면 노션 페이지로 안내한다. */
+function openProjectDetail(id) {
+  const p = findProj(id);
+  if (!p) return;
+  const st = stOf(p);
+  const pat = findPatternFor(p.title);
+  const gauge = pat && pat.gauge ? pat.gauge : null;
+  const steps = (S.data.steps && S.data.steps[id]) || [];
+  const photos = (S.data.photos && S.data.photos[id]) || [];
+  const row = (k, v) => (v == null || String(v).trim() === '')
+    ? '' : `<div class="kv"><span>${esc(k)}</span><span class="v">${esc(String(v))}</span></div>`;
+  const used = p.usedText || [p.usedG ? fmt(p.usedG) + 'g' : '', p.usedM ? fmt(p.usedM) + 'm' : ''].filter(Boolean).join(' / ');
+  const rows = [
+    row('디자이너', p.artist),
+    row('도안 사이즈', p.designSize),
+    row('종류', p.type),
+    row('선택 사이즈', p.size && p.size !== '-' ? p.size : ''),
+    row('시작일', p.start),
+    row('완료일', p.done),
+    row('완성 사이즈', p.doneSize),
+    row('원작 게이지', gauge ? `${gauge.sts}코 × ${gauge.rows}단${gauge.needle ? ' @' + gauge.needle : ''}` : ''),
+    row('원작 실', p.origYarn),
+    row('원작실 사용 바늘', p.origNeedle),
+    row('대체 실', p.subYarn),
+    row('대체실 사용 바늘', p.subNeedle),
+    row('대체실 무게/길이', p.subAmount),
+    row('사용 무게/길이', used),
+  ].join('');
+  openSheet(`
+    <button class="close" data-closesheet>✕</button>
+    <div class="badges" style="margin-bottom:6px">
+      <span class="${st.chip}">${esc(st.label)}</span>
+      <span class="when">${esc(p.type || '작품')}</span>
+    </div>
+    <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-size:13px;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
+    <div style="margin-top:8px">
+      ${rows || '<p class="tiny muted" style="margin:6px 0">노션에 적힌 상세 정보가 아직 없어요.</p>'}
+    </div>
+    ${p.note ? `<div class="memo"><div class="memo-h"><span>💬 코멘트</span></div><p class="memo-t">${esc(p.note)}</p></div>` : ''}
+    ${steps.length ? `<div class="steps" style="margin-top:10px">
+      <div class="steps-h"><span>단계</span><span>${steps.filter((s) => s.checked).length}/${steps.length}</span></div>
+      ${steps.map((s) => `<div class="step ${s.checked ? 'done' : ''}"><span class="box">${s.checked ? '✓' : ''}</span><span class="txt">${esc(s.text)}</span></div>`).join('')}
+    </div>` : ''}
+    ${photos.length
+      ? `<div class="gallery">${photos.map((ph) => `<img src="${esc(ph && ph.url ? ph.url : ph)}" alt="">`).join('')}</div>`
+      : `<p class="tiny muted" style="margin:10px 0 0">${p.status === '진행중' ? '올린 사진이 아직 없어요.' : '사진은 노션 작품 페이지에서 볼 수 있어요.'}</p>`}
+    <div class="row-btns" style="margin-top:13px">
+      <button class="btn" data-detail-act="finish:${id}">완성 길이·무게 수정</button>
+      <button class="btn" data-detail-act="memo:${id}">코멘트 수정</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn ghost" data-detail-act="photo:${id}">사진 추가</button>
+      ${p.url ? `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-align:center;display:block;padding:10px 6px">노션에서 보기 ↗</a>` : ''}
+    </div>`);
+}
+
 /* ---------- 사진 ---------- */
 const PHOTO_MAX = 120 * 1024;
 function shrinkImage(file, maxSide = 960, quality = 0.68) {
@@ -1173,8 +1291,13 @@ function switchTab(tab) {
 }
 
 document.addEventListener('click', async (ev) => {
-  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-finish],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g]');
-  if (!el) return;
+  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-finish],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-pause],[data-resume],[data-detail],[data-detail-act],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g],[data-ps]');
+  if (!el) {
+    /* 작품 카드의 빈 곳을 눌러도 기록 보기가 열린다 (버튼·링크·입력칸은 각자 처리) */
+    const card = ev.target.closest('[data-cardproj]');
+    if (card && !ev.target.closest('a,input,textarea,select')) return openProjectDetail(card.dataset.cardproj);
+    return;
+  }
 
   if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
   if (el.dataset.quick) {
@@ -1186,6 +1309,10 @@ document.addEventListener('click', async (ev) => {
   if (el.dataset.g) {
     S.group = el.dataset.g;
     $$('#segAll button').forEach((b) => b.classList.toggle('on', b.dataset.g === S.group));
+    renderAllList(); return;
+  }
+  if (el.dataset.ps) {
+    S.pstatus = el.dataset.ps;
     renderAllList(); return;
   }
   if (el.dataset.photo) { S.finTarget = false; $('#photoInput').dataset.pid = el.dataset.photo; return $('#photoInput').click(); }
@@ -1202,6 +1329,20 @@ document.addEventListener('click', async (ev) => {
   if (el.dataset.dofinish) { const [id, mode] = el.dataset.dofinish.split(':'); return saveFinish(id, mode); }
   if (el.dataset.finphoto) { S.finTarget = true; $('#photoInput').click(); return; }
   if (el.dataset.start) return startProject(el.dataset.start);
+  if (el.dataset.pause) return setProjectStatus(el.dataset.pause, '중단', '잠시 중지했어요 · 모아보기에서 다시 뜰 수 있어요');
+  if (el.dataset.resume) return setProjectStatus(el.dataset.resume, '진행중', '다시 뜨기 시작했어요');
+  if (el.dataset.detail) return openProjectDetail(el.dataset.detail);
+  if (el.dataset.detailAct) {
+    const [what, pid] = el.dataset.detailAct.split(':');
+    if (what === 'finish') return sheetFinish(pid, 'edit');
+    if (what === 'memo') return sheetMemo('project', pid);
+    if (what === 'photo') {
+      S.photoBackTo = pid;
+      $('#photoInput').dataset.pid = pid;
+      return $('#photoInput').click();
+    }
+    return;
+  }
   if (el.dataset.addstep) { S.newStepFor = el.dataset.addstep; renderStudio(); setTimeout(() => { const i = $('#newStepInput'); i && i.focus(); }, 30); return; }
   if (el.dataset.delstep) { if (confirm('이 단계를 지울까요?')) return delStep(el.dataset.pid, el.dataset.delstep); return; }
   if (el.dataset.step) {
@@ -1241,7 +1382,12 @@ $('#photoInput').addEventListener('change', async (e) => {
     e.target.value = ''; return;
   }
   const pid = e.target.dataset.pid;
-  if (pid) { try { await uploadPhoto(pid, f); } catch (err) { toast(err.message); } }
+  if (pid) {
+    const back = S.photoBackTo;
+    S.photoBackTo = null;
+    try { await uploadPhoto(pid, f); } catch (err) { toast(err.message); }
+    if (back === pid && findProj(pid)) openProjectDetail(pid);
+  }
   e.target.value = '';
 });
 
