@@ -83,7 +83,8 @@
   .proj-top{display:flex;gap:12px;align-items:flex-start}
   .thumb{
     width:88px;height:88px;flex:0 0 88px;border-radius:14px;overflow:hidden;background:#E8DBB4;
-    display:flex;align-items:center;justify-content:center;color:#7E6A4B;font-size:12px;text-align:center;
+    display:flex;align-items:center;justify-content:center;color:#7E6A4B;font-size:11.5px;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;
     background-size:cover;background-position:center;position:relative
   }
   .thumb.ph::after{content:"";position:absolute;inset:0;background:rgba(47,36,25,.06)}
@@ -233,7 +234,13 @@
   .pick .btn{padding:7px 11px;font-size:12px;flex:0 0 auto}
   .nowrap{white-space:nowrap}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  @media (max-width:360px){ .band h1{font-size:23px} }
+  @media (max-width:410px){
+    .band h1{font-size:24px}
+    .tab{padding:8px 11px;font-size:12.5px}
+    .quickbar button{font-size:12px;padding:14px 4px;white-space:nowrap}
+    .tabs{gap:6px}
+  }
+  @media (max-width:350px){ .band h1{font-size:22px} .tab{font-size:12px;padding:8px 9px} }
 </style>
 </head>
 <body>
@@ -467,6 +474,15 @@ function parseYarnAmounts(y) {
   g = totG ? num(totG[1]) : lastVal(gm);
   m = totM ? num(totM[1]) : lastVal(mm);
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
+  /* 수량 칸이 "2볼"처럼 개수만 있으면 실 스펙으로 총량을 계산 (대략/약 표기는 제외) */
+  if (spec && (!g || !m) && !/대략|약|쯤/.test(text)) {
+    const cm = text.match(/(\d+)\s*(볼|콘|타래|개)/);
+    if (cm) {
+      const count = Number(cm[1]);
+      if (!g) g = count * spec.g;
+      if (!m) m = count * spec.m;
+    }
+  }
   if (!m && spec && g) m = Math.round(g / spec.g * spec.m);
   if (!g && spec && m) g = Math.round(m / spec.m * spec.g);
   /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m") — 볼 수 계산에 쓴다 */
@@ -484,7 +500,7 @@ function buildYarns() {
     return {
       ...y,
       g: a.g, m: a.m,
-      mPer100g: a.m && a.g ? (a.m / a.g) * 100 : null,
+      mPer100g: a.m && a.g ? (a.m / a.g) * 100 : (a.spec ? (a.spec.m / a.spec.g) * 100 : null),
       unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
@@ -609,7 +625,7 @@ function renderStudio() {
             <span class="chip">뜨는 중</span>
             <span class="when">${p.start ? d2(p.start) + ' 시작' : '시작일 미기록'}</span>
           </div>
-          <h3>${esc(p.title)}${p.size ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
+          <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
           <p class="sub">${esc(sub)}</p>
           ${pr == null ? '' : `<div class="bar"><i style="width:${pr}%"></i><span>${pr}%</span></div>`}
         </div>
@@ -623,7 +639,7 @@ function renderStudio() {
             <button data-savestep="${p.id}">+</button>
           </div>` : `<button class="chip plain" data-addstep="${p.id}" style="margin-top:6px">+ 단계 추가</button>`}
       </div>
-      ${photos.length ? `<div class="gallery">${photos.slice(-4).map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}
+      ${photos.length ? `<div class="gallery">${photos.slice(-4).map((ph) => `<img src="${esc(ph && ph.url ? ph.url : ph)}" alt="">`).join('')}</div>` : ''}
       <div class="row-btns">
         <button class="btn" data-photo="${p.id}">사진 추가</button>
         <button class="btn" data-gauge="${p.id}">게이지·사이즈</button>
@@ -649,7 +665,7 @@ function renderMatchShell() {
   const sel = $('#yarnSel');
   if (sel.dataset.count !== String(yarns.length)) {
     const prev = sel.value;
-    sel.innerHTML = yarns.map((y, i) => `<option value="${i}">${esc(y.name)}${y.color ? ' · ' + esc(y.color) : ''}</option>`).join('')
+    sel.innerHTML = yarns.map((y, i) => `<option value="${i}">${esc(y.name)}${y.color && !String(y.name).includes(y.color) ? ' · ' + esc(y.color) : ''}</option>`).join('')
       + `<option value="manual">직접 입력 (새 실)</option>`;
     sel.dataset.count = String(yarns.length);
     if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
@@ -694,9 +710,10 @@ function computeMatch() {
       return { ...s, needM, balls, ok, short };
     });
     const best = sizes.filter((s) => s.ok).sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
+    const smallest = sizes.slice().sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
     let score = classGap * 10 + (stsDiff == null ? 0 : Math.abs(stsDiff));
     if (classGap >= 2) score += 25;
-    return { p, classGap, stsDiff, rowsDiff, sizes, best, score, yarnPerUnit };
+    return { p, classGap, stsDiff, rowsDiff, sizes, best, smallest, score, yarnPerUnit };
   }).sort((a, b) => a.score - b.score);
   S.match = { y, mySts, rows, unitLabel: y.unitLabel || '볼' };
   renderMatchResult();
@@ -720,16 +737,22 @@ function renderMatchResult() {
       <p class="tiny" style="margin:0 0 6px;color:#7A6634"><b>${esc(m.y.name)}</b> · 100g당 ${f1(m.y.mPer100g)}m ${m.y.m ? '· 총 ' + fmt(m.y.m) + 'm' : ''} ${m.y.fiber ? '· ' + esc(m.y.fiber) : ''}</p>
       <p class="tiny" style="margin:0;color:#7A6634">${m.mySts ? `내 게이지 10cm ${m.mySts}코 기준으로 비교했어요.` : '게이지를 안 넣어서 실 굵기와 소요량만 비교했어요.'}</p>
     </div>`;
-  const good = list.filter((r) => r.classGap <= 1 && (r.stsDiff == null || Math.abs(r.stsDiff) <= 8));
-  const rest = list.filter((r) => !good.includes(r));
+  /* 묶음은 ‘실 굵기’로 — 내 손 게이지 차이는 태그로 알려 주고 계산기에서 조정한다 */
+  const good = list.filter((r) => r.classGap <= 1);
+  const rest = list.filter((r) => r.classGap > 1);
   const item = (r) => {
     const p = r.p;
     const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
     const best = r.best;
     const unit = m.unitLabel || '볼';
+    const one = best || r.smallest;
+    const needTxt = one ? (one.needM ? fmt(one.needM) + 'm' : (one.g ? fmt(one.g) + 'g' : '')) : '';
+    const ballTxt = one && one.balls ? `<b>${f1(one.balls)}${unit}</b>` : '';
     const bestLine = best
-      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${best.needM ? fmt(best.needM) + 'm' : fmt(best.g) + 'g'} → <b>${f1(best.balls)}${unit}</b> 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
-      : (r.sizes.length && (r.sizes[0].needM || r.sizes[0].g) ? `보유량으로는 가장 작은 ${esc(r.sizes[0].label)}사이즈도 부족해요 — ${r.sizes[0].needM ? fmt(r.sizes[0].needM) + 'm' : fmt(r.sizes[0].g) + 'g'} 필요` : '소요량 정보 없음');
+      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${needTxt} → ${ballTxt} 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
+      : (one && needTxt
+          ? `가장 작은 ${esc(one.label)}사이즈에 ${needTxt}${ballTxt ? ' → ' + ballTxt : ''} 필요${m.y.m || m.y.g ? ' · 보유량으로는 부족해요' : ' (보유 총량은 직접 입력해 주세요)'}`
+          : '소요량 정보 없음');
     return `<article class="card match">
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
@@ -742,8 +765,8 @@ function renderMatchResult() {
     </article>`;
   };
   box.innerHTML = head
-    + (good.length ? `<div class="sec-head" style="margin:14px 2px 8px"><h2 style="font-size:15px">게이지·굵기가 맞는 도안</h2><span class="hint">${good.length}개</span></div>` + good.map(item).join('') : '')
-    + (rest.length ? `<div class="sec-head" style="margin:16px 2px 8px"><h2 style="font-size:15px">참고 · 조건이 다른 도안</h2><span class="hint">${rest.length}개</span></div>` + rest.slice(0, 6).map(item).join('') : '');
+    + (good.length ? `<div class="sec-head" style="margin:14px 2px 8px"><h2 style="font-size:15px">이 실로 뜰 수 있는 도안</h2><span class="hint">${good.length}개</span></div>` + good.map(item).join('') : '')
+    + (rest.length ? `<div class="sec-head" style="margin:16px 2px 8px"><h2 style="font-size:15px">실 굵기가 다른 도안</h2><span class="hint">${rest.length}개</span></div>` + rest.slice(0, 6).map(item).join('') : '');
 }
 
 /* ---------- 계산기 ---------- */
@@ -788,12 +811,18 @@ function runCalc() {
 }
 
 function needleAdvice(diff) {
-  if (Math.abs(diff) <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.' };
+  const a = Math.abs(diff);
+  if (a <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.' };
   const dir = diff > 0 ? '올리고' : '내리고';
   const what = diff > 0 ? '촘촘해요 — 같은 코수로 뜨면 도안보다 좁게 나와요' : '성겨요 — 같은 코수로 뜨면 도안보다 넓게 나와요';
-  const steps = Math.max(1, Math.round(Math.abs(diff) / 5));
+  if (a > 20) {
+    return {
+      text: `내 편물이 도안보다 ${f1(a)}% ${what}. 20% 넘게 차이 나면 바늘 한두 호로 맞추기 어려워요 — 스와치를 한 번 더 재 보시고, 그래도 같다면 실 굵기가 이 도안과 맞지 않는 거예요(아래 표는 내 게이지로 떴을 때의 예상일 뿐이에요).`,
+    };
+  }
+  const steps = Math.min(4, Math.max(1, Math.round(a / 5)));
   return {
-    text: `내 편물이 도안보다 ${f1(Math.abs(diff))}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.`,
+    text: `내 편물이 도안보다 ${f1(a)}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.`,
   };
 }
 
@@ -884,7 +913,7 @@ function renderAllList() {
     const p = it.o;
     return `<article class="card">
       <div class="badges"><span class="chip ${p.status === '진행중' ? '' : 'grey'}">${esc(p.status || '—')}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? d2(p.done) + ' 완료' : ''}</span></div>
-      <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
+      <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
       <p class="sub">${[p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음'}${p.type ? ' · ' + esc(p.type) : ''}</p>
       ${p.note ? `<p class="tiny muted" style="margin:4px 0 0">${esc(p.note)}</p>` : ''}
       ${p.status === '진행대기' ? `<div style="margin-top:7px"><button class="btn sm" data-start="${p.id}">시작하기</button></div>` : ''}
@@ -909,26 +938,26 @@ async function act(fn, okMsg) {
 function reload() { if (S.demo) { renderAll(); return; } return boot(); }
 
 async function toggleTodo(id, done) {
-  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderStudio(); } return; }
+  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderStudio(); } toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo/' + id, { method: 'PATCH', body: JSON.stringify({ done }) }); await reload(); }, done ? '완료했어요' : '되돌렸어요');
 }
 
 async function addTodo(title) {
   const t = String(title || '').trim();
   if (!t) return;
-  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderStudio(); return; }
+  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo', { method: 'POST', body: JSON.stringify({ title: t }) }); await reload(); }, '할 일을 담았어요');
 }
 
 async function toggleStep(pid, sid, checked) {
-  if (S.demo) { const s = (S.data.steps[pid] || []).find((x) => x.id === sid); if (s) s.checked = checked; renderStudio(); return; }
+  if (S.demo) { const s = (S.data.steps[pid] || []).find((x) => x.id === sid); if (s) s.checked = checked; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'PATCH', body: JSON.stringify({ checked }) }); await reload(); });
 }
 
 async function addStep(pid, text) {
   const t = String(text || '').trim();
   if (!t) return;
-  if (S.demo) { (S.data.steps[pid] = S.data.steps[pid] || []).push({ id: 'demo-s' + Date.now(), text: t, checked: false }); S.newStepFor = null; renderStudio(); return; }
+  if (S.demo) { (S.data.steps[pid] = S.data.steps[pid] || []).push({ id: 'demo-s' + Date.now(), text: t, checked: false }); S.newStepFor = null; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) }); S.newStepFor = null; await reload(); }, '단계를 추가했어요');
 }
 
@@ -941,14 +970,14 @@ async function completeProject(pid) {
   const p = (S.data.projects || []).find((x) => x.id === pid);
   if (!p) return;
   if (!confirm(`‘${p.title}’을(를) 완료로 옮길까요?`)) return;
-  if (S.demo) { p.status = '진행완료'; p.done = todayIso(); renderAll(); toast('완료했어요'); return; }
+  if (S.demo) { p.status = '진행완료'; p.done = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate: todayIso() }) }); await reload(); }, '완료로 옮겼어요');
 }
 
 async function startProject(pid) {
   const p = (S.data.projects || []).find((x) => x.id === pid);
   if (!p) return;
-  if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('시작했어요'); return; }
+  if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요');
 }
 
@@ -1075,6 +1104,12 @@ $('#photoInput').addEventListener('change', async (e) => {
 });
 
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) switchTab(b.dataset.tab); });
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter') return;
+  if (ev.target.id === 'newStepInput' && S.newStepFor) { ev.preventDefault(); addStep(S.newStepFor, ev.target.value); }
+  else if (ev.target.id === 'sheetTodo') { ev.preventDefault(); const v = ev.target.value; addTodo(v).then(closeSheet); }
+});
 
 $('#btnNew').addEventListener('click', sheetNew);
 $('#sheetBg').addEventListener('click', closeSheet);
