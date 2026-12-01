@@ -3,6 +3,76 @@
   "note": "도안 원작 스펙 — 공식 사이트(Ravelry · 브랜드 스토어) 공개 정보만 기록. 100g당 m과 사이즈별 가슴둘레·소요량은 확인된 값만 넣고, 확인되지 않은 값은 null.",
   "patterns": [
     {
+      "match": ["포레스트아란 양면 비니", "포레스트아란 비니"],
+      "designer": "바늘이야기",
+      "category": "모자",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10701145",
+      "yarn": { "name": "바늘이야기 포레스트아란 (킹콜)", "ballG": 100, "ballM": 300, "fiber": "울 35%·아크릴 20%·폴리아미드 20%·비스코스 25%", "mPer100g": 300 },
+      "gauge": { "sts": 20, "rows": 28, "needle": "4.0mm" },
+      "sizes": [
+        { "label": "54~58cm", "bust": null, "m": 300, "g": 100 }
+      ],
+      "ease": null,
+      "length": "모자 길이 21cm",
+      "source": "banul.co.kr PDF도안 페이지 (2026-12-01 확인)",
+      "note": "양면(더블 페이스) 비니 — 포레스트아란 1볼. 원작 실 권장 바늘은 5mm지만 도안 게이지는 4mm 기준이라 스와치는 4mm로 재요."
+    },
+    {
+      "match": ["테디울30 키치 브이넥 조끼", "키치 브이넥 조끼"],
+      "designer": "바늘이야기",
+      "category": "조끼",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10700411",
+      "yarn": { "name": "바늘이야기 테디울30", "ballG": 100, "ballM": 100, "fiber": "아크릴 70%·울 30%", "mPer100g": 100 },
+      "gauge": { "sts": 12, "rows": 18, "needle": "7.0mm (고무단 6.5mm)" },
+      "sizes": [
+        { "label": "XS", "bust": 90, "m": 400, "g": 400 },
+        { "label": "S", "bust": 94, "m": 400, "g": 400 },
+        { "label": "M", "bust": 98, "m": 400, "g": 400 },
+        { "label": "L", "bust": 104, "m": 400, "g": 400 },
+        { "label": "XL", "bust": 110, "m": 500, "g": 500 }
+      ],
+      "ease": null,
+      "length": "옷길이 48(49)50(51)52cm",
+      "source": "banul.co.kr PDF도안 페이지 (2026-12-01 확인)",
+      "note": "탑다운 브이넥 조끼. 테디울30 4(4)4(4)5볼 = 400~500g. 원작 실 라벨 게이지는 6mm에서 12.5코×20단이지만 도안은 7mm·12코×18단 기준이에요."
+    },
+    {
+      "match": ["빈티지울 타탄 체크 파우치", "타탄 체크 파우치"],
+      "designer": "바늘이야기",
+      "category": "소품",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10701188",
+      "yarn": { "name": "바늘이야기 빈티지울 (2겹)", "ballG": 50, "ballM": 225, "fiber": "RWS 울 100%", "mPer100g": 225 },
+      "gauge": { "sts": 19, "rows": 28, "needle": "4.5mm (2겹, 테두리 1겹 3.0mm)" },
+      "sizes": [
+        { "label": "21×18.5cm", "bust": null, "m": 1125, "g": 250 }
+      ],
+      "ease": null,
+      "length": "가로 21cm × 높이 18.5cm",
+      "source": "banul.co.kr DIY 패키지 페이지 (2026-12-01 확인)",
+      "note": "빈티지울 5볼(색 A 2 + 색 B 2 + 색 C 1 = 250g/1,125m)을 2겹(4.5mm)으로 떠요. 도안에 게이지 수치가 없어 라벨 2겹 게이지(19코×28단)를 기준으로 적었고, 1겹 라벨은 26코×38단·100g당 450m예요. 테두리는 1겹 3mm + 코바늘 6/0호."
+    },
+    {
+      "match": ["코튼 슬라브 썸머 브이넥 민소매 나시", "코튼 슬라브 나시"],
+      "designer": "바늘이야기",
+      "category": "나시",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10700644",
+      "yarn": { "name": "바늘이야기 코튼 슬라브", "ballG": 100, "ballM": 230, "fiber": "면 100%", "mPer100g": 230 },
+      "gauge": { "sts": 21, "rows": 34, "needle": "5.0mm (라벨 4.5mm 21코·34~40단)" },
+      "sizes": [
+        { "label": "XS", "bust": 80, "m": 460, "g": 200 },
+        { "label": "S", "bust": 85, "m": null, "g": null },
+        { "label": "M", "bust": 90, "m": null, "g": null },
+        { "label": "L", "bust": 96, "m": null, "g": null },
+        { "label": "XL", "bust": 102, "m": null, "g": null },
+        { "label": "2XL", "bust": 110, "m": null, "g": null },
+        { "label": "3XL", "bust": 120, "m": null, "g": null }
+      ],
+      "ease": null,
+      "length": "옷길이 44(45)46(47)48(50)50cm",
+      "source": "banul.co.kr DIY 패키지 페이지 (2026-12-01 확인)",
+      "note": "탑다운 브이넥 민소매. 판매 페이지에 사이즈별 소요량이 없고 XS 기준 패키지가 코튼 슬라브 2볼(200g/460m)이라 XS만 소요량을 적었어요. 도안에 게이지 수치가 없어 라벨 게이지(21코×34~40단)를 기준으로 표시. 2026-11-29 S 사이즈 완성."
+    },
+    {
       "match": ["섀넌 스웨터", "Shannon Sweater", "Shanon sweater"],
       "designer": "홍또닛 (ttoknit Hong)",
       "category": "스웨터",
