@@ -1,0 +1,230 @@
+{
+  "updated": "2026-12-01",
+  "note": "도안 원작 스펙 — 공식 사이트(Ravelry · 브랜드 스토어) 공개 정보만 기록. 100g당 m과 사이즈별 가슴둘레·소요량은 확인된 값만 넣고, 확인되지 않은 값은 null.",
+  "patterns": [
+    {
+      "match": ["섀넌 스웨터", "Shannon Sweater", "Shanon sweater"],
+      "designer": "홍또닛 (ttoknit Hong)",
+      "category": "스웨터",
+      "url": "https://www.ravelry.com/patterns/library/shanon-sweater",
+      "yarn": { "name": "Sandnes Garn 피어긴트 (Peer Gynt)", "ballG": 50, "ballM": 90, "fiber": "노르웨이 울 100%", "mPer100g": 180 },
+      "gauge": { "sts": 23.5, "rows": 26, "needle": "5.5mm (고무단 5.0mm)" },
+      "sizes": [
+        { "label": "0", "bust": 100, "m": 1260, "g": 700 },
+        { "label": "1", "bust": 106, "m": 1350, "g": 750 },
+        { "label": "2", "bust": 110, "m": 1350, "g": 750 },
+        { "label": "3", "bust": 114, "m": 1440, "g": 800 },
+        { "label": "4", "bust": 118, "m": 1440, "g": 800 },
+        { "label": "5", "bust": 122, "m": 1530, "g": 850 }
+      ],
+      "ease": "가슴 여유 +15~20cm 권장",
+      "length": "총장 55(55)57(57)63(64)cm",
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "드롭숄더 탑다운. 원작 실 14(15)15(16)16(17)타래 = 1,260~1,530m. 도안 게이지는 23.5코×26단 @5.5mm — 더캐시울 라벨 게이지(20.5코×31단)와 다르니 스와치로 확인."
+    },
+    {
+      "match": ["포인 스웨터", "Poin Sweater"],
+      "designer": "Bana Kavanagh (바나 · Bana Knit)",
+      "category": "스웨터",
+      "url": "https://www.ravelry.com/patterns/library/poin-sweater",
+      "yarn": { "name": "CaMaRose Snefnug (샘플1) / DROPS Air (샘플2)", "ballG": 50, "ballM": 110, "fiber": "알파카·울 혼방", "mPer100g": 220 },
+      "gauge": { "sts": 20, "rows": 20, "needle": "6.0mm (고무단 5.0mm)" },
+      "sizes": [
+        { "label": "1 (S)", "bust": 103, "m": 1035, "g": null },
+        { "label": "2 (M)", "bust": 117, "m": 1210, "g": null },
+        { "label": "3 (L)", "bust": 129, "m": 1440, "g": null },
+        { "label": "4 (XL)", "bust": 133, "m": 1460, "g": null },
+        { "label": "5 (2XL)", "bust": 149, "m": 2285, "g": null }
+      ],
+      "ease": "가슴 여유 +10~20cm (넉넉하게 최대 30cm)",
+      "length": "총장 56(58)58(62)64cm",
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "북유럽 배색 레글런. 소요량은 배색(MC+CC) 합계 — MC 565/660/785/795/1245m + CC 470/550/655/665/1040m."
+    },
+    {
+      "match": ["쓰리 가디건", "Three Cardigan"],
+      "designer": "Bana Kavanagh (바나)",
+      "category": "가디건",
+      "url": "https://www.ravelry.com/patterns/library/three-cardigan",
+      "yarn": { "name": "mYak Baby Yak Lace 2올 합사", "ballG": 50, "ballM": 350, "fiber": "베이비 야크", "mPer100g": 700 },
+      "gauge": { "sts": 26, "rows": 36, "needle": "3.0mm (고무단 2.0mm)" },
+      "sizes": [
+        { "label": "1 (S)", "bust": 93.5, "m": 2000, "g": null },
+        { "label": "2 (M)", "bust": 104, "m": 2280, "g": null },
+        { "label": "3 (L)", "bust": 114, "m": 2450, "g": null },
+        { "label": "4 (XL)", "bust": 124, "m": 2770, "g": null },
+        { "label": "5 (2XL)", "bust": 134.5, "m": 3040, "g": null }
+      ],
+      "ease": null,
+      "length": "총장 50(52)54(55)56cm",
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "탑다운 레글런, 레이스 2올 합사. 원작 실 6~9타래(2,000~3,040m)."
+    },
+    {
+      "match": ["올드패션드 가디건", "Old Fashioned Cardigan"],
+      "designer": "두루미 디자인 (Doorumi Design)",
+      "category": "가디건",
+      "url": "https://www.ravelry.com/patterns/library/old-fashioned-cardigan-3",
+      "yarn": { "name": "Studio Donegal Soft Donegal", "ballG": 100, "ballM": 190, "fiber": "울", "mPer100g": 190 },
+      "gauge": { "sts": 19, "rows": 26, "needle": "5.0mm (고무단 4.0mm)" },
+      "sizes": [
+        { "label": "One size", "bust": null, "m": 1064, "g": 560 }
+      ],
+      "ease": "원 사이즈 · 박시 오버핏 (짧은 기장)",
+      "length": "크롭 기장(원 사이즈)",
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "아란 무늬 박스핏. 원작 실 6타래 560g/1,064m. 기장을 늘리면 실이 더 필요."
+    },
+    {
+      "match": ["블랙베리 아란 스웨터", "Blackberry Aran Sweater"],
+      "designer": "김대리 (@daerikimb) · 바늘이야기",
+      "category": "스웨터",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10700777",
+      "yarn": { "name": "패션아란 (Fashion Aran)", "ballG": 400, "ballM": 800, "fiber": "울", "mPer100g": 200 },
+      "gauge": { "sts": 18, "rows": 25, "needle": "5.0mm (고무단 4.0mm)" },
+      "sizes": [
+        { "label": "S", "bust": 97, "m": 1600, "g": 800 },
+        { "label": "M", "bust": 100, "m": 1600, "g": 800 },
+        { "label": "L", "bust": 112, "m": 1600, "g": 800 },
+        { "label": "XL", "bust": 122, "m": 1600, "g": 800 },
+        { "label": "2XL", "bust": 130, "m": 2400, "g": 1200 }
+      ],
+      "ease": null,
+      "length": "옷길이 51(51)58(62)62cm",
+      "source": "바늘이야기 상품·PDF 도안 페이지 (2026-12-01 확인)",
+      "note": "실 사용량 2(2)2(2)3볼(1볼 400g). 게이지는 도안에 명시되지 않아 실 라벨 값(18코×25단 @5mm)을 적음 — 스와치로 확인."
+    },
+    {
+      "match": ["바게트 스웨터", "Baguette Sweater"],
+      "designer": "Soumine KIM (Knits pour moi · 수민)",
+      "category": "스웨터",
+      "url": "https://www.ravelry.com/patterns/library/baguette-sweater-2",
+      "yarn": { "name": "Lamana Como Grande + Premia 합사", "ballG": 50, "ballM": 120, "fiber": "메리노 + 실크모헤어", "mPer100g": 240 },
+      "gauge": { "sts": 18, "rows": 26, "needle": "4.5mm (고무단 4.0mm)" },
+      "sizes": [
+        { "label": "1", "bust": null, "m": 1030, "g": 516 },
+        { "label": "2", "bust": null, "m": 1130, "g": 565 },
+        { "label": "3", "bust": null, "m": 1180, "g": 590 },
+        { "label": "4", "bust": null, "m": 1300, "g": 650 },
+        { "label": "5", "bust": null, "m": 1390, "g": 696 },
+        { "label": "6", "bust": null, "m": 1490, "g": 745 }
+      ],
+      "ease": "샘플 1사이즈 가슴 여유 +27cm",
+      "length": null,
+      "source": "Ravelry · LAMANA 도안 페이지 (2026-12-01 확인)",
+      "note": "Como Grande(120m/50g)와 Premia(300m/25g)를 합사 — 소요량은 두 실 각각 같은 미터. 사이즈별 가슴둘레는 도안 차트에만 있어 미기재."
+    },
+    {
+      "match": ["페어아일걸", "Fair Isle Girl"],
+      "designer": "김대리 (@daerikimb) · 바늘이야기",
+      "category": "스웨터",
+      "url": "https://www.banul.co.kr/shop/shopdetail.html?branduid=10701381",
+      "yarn": { "name": "브러쉬드 알파카 페루 (Brushed Alpaca Peru)", "ballG": 50, "ballM": 100, "fiber": "알파카", "mPer100g": 200 },
+      "gauge": { "sts": 14.5, "rows": 21, "needle": "5.0mm (배색 6.0mm)" },
+      "sizes": [
+        { "label": "XS", "bust": 113, "m": 640, "g": 320 },
+        { "label": "S", "bust": 115, "m": 660, "g": 330 },
+        { "label": "M", "bust": 120, "m": 700, "g": 350 },
+        { "label": "L", "bust": 122, "m": 720, "g": 360 },
+        { "label": "XL", "bust": 125, "m": 750, "g": 375 },
+        { "label": "2XL", "bust": 131, "m": 800, "g": 400 },
+        { "label": "3XL", "bust": 134, "m": 840, "g": 420 }
+      ],
+      "ease": null,
+      "length": "옷길이 57(57)57(57)58(58)59cm",
+      "source": "바늘이야기 상품 페이지 (2026-12-01 확인)",
+      "note": "메인 색상 소요량만 계산. 배색 A·B는 별도 구매(각 약 48~55g / 38~45g)."
+    },
+    {
+      "match": ["코쿤 조끼", "Cocoon Chokki"],
+      "designer": "Noriko Ichikawa",
+      "category": "조끼",
+      "url": "https://www.ravelry.com/patterns/library/cocoon-chokki",
+      "yarn": { "name": "WoolDreamers La Rinconada", "ballG": 100, "ballM": 230, "fiber": "울", "mPer100g": 230 },
+      "gauge": { "sts": 18, "rows": 27, "needle": "5.0mm (고무단 4.0mm)" },
+      "sizes": [
+        { "label": "1", "bust": 99, "m": 685, "g": 298 },
+        { "label": "2", "bust": 105.5, "m": 760, "g": 330 },
+        { "label": "3", "bust": 110, "m": 790, "g": 343 },
+        { "label": "4", "bust": 116.5, "m": 825, "g": 359 },
+        { "label": "5", "bust": 123.5, "m": 850, "g": 370 },
+        { "label": "6", "bust": 128, "m": 870, "g": 378 },
+        { "label": "7", "bust": 136.5, "m": 925, "g": 402 },
+        { "label": "8", "bust": 148, "m": 980, "g": 426 },
+        { "label": "9", "bust": 153, "m": 1005, "g": 437 }
+      ],
+      "ease": "샘플 2사이즈 가슴 여유 약 +17.5cm",
+      "length": null,
+      "source": "Ravelry · hirunotsuki.jp 도안 페이지 (2026-12-01 확인)",
+      "note": "탑다운 릴랙스 조끼. 암홀 폭 조절 시 실 소요량이 달라짐."
+    },
+    {
+      "match": ["Lana Vest", "라나 베스트"],
+      "designer": "Irene Lin",
+      "category": "조끼",
+      "url": "https://www.ravelry.com/patterns/library/lana-vest-2",
+      "yarn": { "name": "Plymouth Yarn Homestead (또는 mYak Baby Yak Medium)", "ballG": 100, "ballM": 175, "fiber": "울 100%", "mPer100g": 175 },
+      "gauge": { "sts": 18, "rows": 24, "needle": "5.5mm (고무단 5.0mm)" },
+      "sizes": [
+        { "label": "1", "bust": 116, "m": 695, "g": 400 },
+        { "label": "2", "bust": 120, "m": 695, "g": 400 },
+        { "label": "3", "bust": 128, "m": 695, "g": 400 },
+        { "label": "4", "bust": 132, "m": 869, "g": 500 },
+        { "label": "5", "bust": 136, "m": 869, "g": 500 }
+      ],
+      "ease": "가슴 여유 +15~30cm (샘플 +30cm)",
+      "length": "총장 59(59)62(65)68cm",
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "가슴둘레는 도안의 body circumference 값. V넥 깊이 18cm."
+    },
+    {
+      "match": ["Melody Cardigan", "멜로디 가디건"],
+      "designer": "Anna Krzyżak",
+      "category": "가디건",
+      "url": "https://www.ravelry.com/patterns/library/melody-cardigan",
+      "yarn": { "name": "Woollala KidSilk Lace 1올 (또는 Lace 1올)", "ballG": 50, "ballM": 420, "fiber": "키드모헤어·실크", "mPer100g": 840 },
+      "gauge": { "sts": 9, "rows": 14, "needle": "9.0mm (고무단 5.0mm)" },
+      "sizes": [
+        { "label": "XS", "bust": null, "m": 840, "g": 100 },
+        { "label": "S", "bust": null, "m": 1260, "g": 150 },
+        { "label": "M", "bust": null, "m": 1260, "g": 150 },
+        { "label": "L", "bust": null, "m": 1680, "g": 200 },
+        { "label": "XL", "bust": null, "m": 1680, "g": 200 }
+      ],
+      "ease": null,
+      "length": null,
+      "source": "Ravelry 도안 페이지 (2026-12-01 확인)",
+      "note": "9mm 굵은 바늘의 성긴 가디건 (무료 도안). 사이즈별 가슴둘레는 도안 본문 미기재."
+    },
+    {
+      "match": ["빈티지 크레파스 가디건", "Vintage Craypas"],
+      "designer": "마마랜스 (MAMALANS · 이하니)",
+      "category": "가디건",
+      "url": "https://mamalans.com/products/cdu2wrc3sf4z",
+      "yarn": { "name": "마마랜스 빈티지 크레파스 캐시미어울 (60g/볼)", "ballG": 60, "ballM": null, "fiber": "캐시미어·울 (그레이 11/89, 베이지 33/42/25)", "mPer100g": null },
+      "gauge": { "sts": 17.5, "rows": 28, "needle": "5.0mm (고무단 4.5mm)" },
+      "sizes": [
+        { "label": "S-M", "bust": 114, "m": null, "g": 678 },
+        { "label": "M-L", "bust": 124, "m": null, "g": 816 },
+        { "label": "L-XL", "bust": 134, "m": null, "g": 940 }
+      ],
+      "ease": "남녀공용 넉넉한 핏",
+      "length": "총장 60(64)67cm",
+      "source": "마마랜스 상품 페이지 (2026-12-01 확인)",
+      "note": "사이트에 가슴 단면 57/62/67cm로 표기 → 둘레 약 114/124/134cm로 계산. 실은 볼당 60g, m 표기 없음(중량으로만 계산)."
+    },
+    {
+      "match": ["홍또닛의 좋아서 뜨는 니트", "도안집"],
+      "designer": "홍또닛 (홍지영) · 웅진리빙하우스",
+      "category": "도안집",
+      "url": "https://search.kyobobook.co.kr/search?keyword=9788901300900",
+      "yarn": null,
+      "gauge": null,
+      "sizes": [],
+      "ease": null,
+      "length": null,
+      "source": "교보문고·알라딘 서지 정보 (2026-12-01 확인)",
+      "note": "작품 13점 수록 도안집 — 작품별 재료·완성 치수·게이지가 책에 정리돼 있음. 섀넌 스웨터(03) 수록."
+    }
+  ]
+}
