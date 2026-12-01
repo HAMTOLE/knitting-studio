@@ -42,7 +42,7 @@
   h1,h2,h3{font-family:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR",Georgia,serif;font-weight:700;margin:0}
 
   /* ---------- header ---------- */
-  .band{background:var(--band);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+  .band{background:var(--band);padding:calc(14px + env(safe-area-inset-top)) 18px 12px}
   .hd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .band h1{font-size:27px;line-height:1.2;letter-spacing:-.4px}
   .meta{margin:6px 0 0;font-size:12.5px;color:#8A7658}
@@ -51,13 +51,12 @@
     white-space:nowrap;box-shadow:0 2px 0 rgba(47,36,25,.18)
   }
   .dark-btn:active{transform:translateY(1px)}
-  .tabs{display:flex;gap:7px;margin-top:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .tabs::-webkit-scrollbar{display:none}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
   .tab{
-    flex:0 0 auto;padding:9px 14px;border-radius:999px;background:#FFFDF6;border:1px solid var(--line);
-    font-size:13.5px;color:#5D4C39;white-space:nowrap
+    padding:9px 2px;border-radius:999px;background:#FFFDF6;border:1px solid var(--line);
+    font-size:13px;color:#5D4C39;white-space:nowrap;text-align:center;line-height:1.2
   }
-  .tab .cnt{font-size:11.5px;color:var(--faint);margin-left:3px}
+  .tab .cnt{display:block;font-size:10.5px;color:var(--faint);margin-top:1px}
   .tab.on{background:var(--ink);border-color:var(--ink);color:#FBF3D9}
   .tab.on .cnt{color:#D8C79F}
   .stitch{height:0;border-top:2px dashed #DCC47E;margin:0}
@@ -78,11 +77,29 @@
   .muted{color:var(--sub)}
   .tiny{font-size:12px}
 
+  /* ---------- 다음 할 일 배너 ---------- */
+  .next{
+    display:flex;align-items:center;gap:7px;background:var(--ink);color:#FBF3D9;border-radius:13px;
+    padding:9px 11px;margin-bottom:12px;font-size:13px
+  }
+  .next .lab{
+    font-size:10.5px;letter-spacing:-.1px;color:#E8D79A;background:rgba(255,255,255,.14);
+    padding:2px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto
+  }
+  .next strong{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .next .cnt{font-size:11.5px;color:#D8C79F;white-space:nowrap;flex:0 0 auto}
+  .next.warm{background:#6B4A2A}
+  .next.done{background:var(--good)}
+  .next .mini{
+    font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:#FBF3D9;
+    font-weight:600;white-space:nowrap;flex:0 0 auto
+  }
+
   /* ---------- project card ---------- */
   .proj{padding:13px 14px 14px}
   .proj-top{display:flex;gap:12px;align-items:flex-start}
   .thumb{
-    width:88px;height:88px;flex:0 0 88px;border-radius:14px;overflow:hidden;background:#E8DBB4;
+    width:82px;height:82px;flex:0 0 82px;border-radius:14px;overflow:hidden;background:#E8DBB4;
     display:flex;align-items:center;justify-content:center;color:#7E6A4B;font-size:11.5px;text-align:center;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;
     background-size:cover;background-position:center;position:relative
@@ -95,15 +112,16 @@
   .chip.plain{background:none;padding:0;color:var(--faint);font-weight:500}
   .chip.pause{background:#F1E3CB;color:#8A6432;border:1px dashed #D9BC86}
   .chip.pause::before{content:"⏸";font-size:10px;margin-right:3px;vertical-align:1px}
+  .chip.wish{background:#FAE9D6;color:#93592F}
   .when{font-size:11.5px;color:var(--faint)}
   .proj h3{font-size:16.5px;line-height:1.28;letter-spacing:-.2px}
   .proj h3 small{font-family:inherit;font-size:13px;color:var(--sub);font-weight:400}
   .proj .sub{margin:4px 0 0;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bar{position:relative;height:8px;background:#F1E6C1;border-radius:999px;margin-top:10px}
+  .bar{position:relative;height:8px;background:#F1E6C1;border-radius:999px;margin-top:12px}
   .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--accent);transition:width .3s}
   .bar span{position:absolute;right:0;top:-19px;font-size:11px;color:var(--sub)}
-  .steps{background:#FDF3D2;border-radius:13px;padding:11px 12px;margin-top:12px}
-  .steps-h{font-size:12px;color:#8A7449;margin-bottom:6px;display:flex;justify-content:space-between}
+  .steps{background:#FDF3D2;border-radius:13px;padding:10px 12px;margin-top:12px}
+  .steps-h{font-size:12px;color:#8A7449;margin-bottom:4px;display:flex;justify-content:space-between}
   .step{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:13.5px;line-height:1.4}
   .step .box{
     width:19px;height:19px;flex:0 0 19px;border-radius:50%;border:1.6px solid #CBAE72;margin-top:1px;
@@ -111,23 +129,26 @@
   }
   .step.done .box{background:#A98B50;border-color:#A98B50}
   .step.done .txt{color:#9A855F;text-decoration:line-through}
-  .step .txt{flex:1}
-  .step .del{color:#C3AE83;font-size:12px;padding:0 2px}
+  .step .txt{flex:1;min-width:0}
+  .step .del{color:#C3AE83;font-size:12px;padding:0 2px;flex:0 0 auto}
+  .step .phase{font-size:10px;color:#9A855F;border:1px solid #DECA93;border-radius:999px;padding:0 5px;margin-left:4px;white-space:nowrap}
+  .step .tools{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+  .step .tools button{
+    font-size:11px;padding:3px 8px;border-radius:999px;background:#FFFDF6;border:1px solid #E6D29E;
+    color:#7A5B2C;font-weight:600
+  }
+  .step.next-step .box{border-color:var(--accent);box-shadow:0 0 0 2px rgba(192,101,60,.13)}
   .row-btns{display:flex;gap:8px;margin-top:11px}
   .btn{
     flex:1;background:var(--pill);border-radius:11px;padding:10px 6px;font-size:12.5px;color:#5B4A2C;font-weight:600;
-    border:1px solid #F0E0AC
+    border:1px solid #F0E0AC;text-align:center
   }
   .btn:active{transform:translateY(1px)}
   .btn.ghost{background:#FFFDF6;border-color:var(--line)}
   .btn.dark{background:var(--ink);color:#FBF3D9;border-color:var(--ink)}
   .btn.sm{flex:0 0 auto;padding:8px 12px;font-size:12px}
-  .inline-add{
-    display:flex;gap:7px;margin-top:8px
-  }
-  .inline-add input{
-    flex:1;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:9px 11px;font-size:13px
-  }
+  .inline-add{display:flex;gap:7px;margin-top:8px}
+  .inline-add input{flex:1;border:1px solid var(--line);background:#FFFDF6;border-radius:10px;padding:9px 11px;font-size:13px}
   .inline-add button{border:1px solid var(--line);border-radius:10px;padding:0 13px;font-size:12.5px;background:var(--soft)}
 
   /* ---------- todo ---------- */
@@ -151,7 +172,6 @@
     font-size:14.5px;appearance:none
   }
   .field textarea{resize:vertical;line-height:1.55;min-height:76px}
-  .field select{background-image:none}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .unit{position:relative}
@@ -159,14 +179,11 @@
   .unit em{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--faint)}
   .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
   .seg button{
-    padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#FFFDF6;font-size:12.5px;color:#5D4C39
+    padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#FFFDF6;font-size:12.5px;color:#5D4C39
   }
   .seg button.on{background:var(--ink);color:#FBF3D9;border-color:var(--ink)}
-  .seg.sub{margin-top:-6px;gap:5px}
-  .seg.sub[hidden]{display:none}
-  .seg.sub button{padding:6px 10px;font-size:12px;border-radius:999px}
-  .seg.sub .n{font-size:11px;color:var(--faint);margin-left:4px}
-  .seg.sub button.on .n{color:#D8C79F}
+  .seg .n{font-size:11px;color:var(--faint);margin-left:4px}
+  .seg button.on .n{color:#D8C79F}
 
   /* ---------- results ---------- */
   .verdict{border-left:4px solid var(--accent);padding-left:12px}
@@ -191,6 +208,24 @@
   .gallery{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .gallery img{width:60px;height:60px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
 
+  /* ---------- 실 카드 스펙 표 ---------- */
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .specs div{background:#FBF6E4;border-radius:10px;padding:7px 9px}
+  .specs em{display:block;font-style:normal;font-size:10.5px;color:#9A855F}
+  .specs b{font-size:13px;font-weight:600;letter-spacing:-.2px}
+
+  /* ---------- 사진 ---------- */
+  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  .photo-grid figure{margin:0}
+  .photo-grid img{width:100%;height:126px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#EFE4C2;display:block}
+  .photo-grid figure.doc img{object-fit:contain;background:#F4EAD0;height:170px}
+  .photo-grid figcaption{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.35}
+  .photo-grid.single{grid-template-columns:1fr}
+  .photo-grid.single img{height:auto;max-height:360px;object-fit:contain}
+  .lightbox{position:fixed;inset:0;background:rgba(30,22,14,.94);z-index:95;display:none;align-items:center;justify-content:center;padding:14px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:86vh;object-fit:contain;border-radius:10px}
+
   /* ---------- 코멘트 · 완성 정보 ---------- */
   .memo{margin-top:10px;background:#FBF6E4;border:1px dashed var(--line);border-radius:12px;padding:9px 11px}
   .memo-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#8A7449;font-weight:600}
@@ -199,14 +234,16 @@
   .memo-t.none{color:var(--faint);font-size:12.5px}
   .fin-line{margin:7px 0 0;font-size:12.5px;color:#6B562F;background:#FBF1CE;display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600}
 
-  /* ---------- bottom bar ---------- */
-  .quickbar{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    width:min(528px,calc(100% - 32px));background:var(--ink);border-radius:18px;display:flex;align-items:stretch;
-    box-shadow:0 8px 24px rgba(47,36,25,.22);overflow:hidden;z-index:40
+  /* ---------- bottom tool dock ---------- */
+  .dock{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+    width:min(528px,calc(100% - 28px));display:flex;gap:8px;z-index:40
   }
-  .quickbar button{flex:1;color:#F7EDCE;padding:15px 6px;font-size:13px;font-weight:600;position:relative}
-  .quickbar button + button::before{content:"";position:absolute;left:0;top:26%;bottom:26%;width:1px;background:rgba(247,237,206,.25)}
+  .dock button{
+    flex:1;background:var(--ink);color:#FBF3D9;border-radius:16px;padding:13px 6px;font-size:12.5px;font-weight:600;
+    box-shadow:0 8px 22px rgba(47,36,25,.24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .dock button:active{transform:translateY(1px)}
 
   /* ---------- gate ---------- */
   .gate[hidden]{display:none}
@@ -226,7 +263,7 @@
 
   .banner{
     background:#FAE7C9;border:1px solid #EBCF9E;color:#7A5327;font-size:12.5px;border-radius:12px;
-    padding:10px 12px;margin:0 16px 4px
+    padding:10px 12px;margin:12px 16px 4px
   }
   .banner b{font-weight:700}
   .toast{
@@ -240,23 +277,26 @@
   .sheet{
     position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:20px 20px 0 0;z-index:75;
     padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
-    transform:translateY(100%);transition:transform .24s ease;max-height:82vh;overflow:auto;visibility:hidden
+    transform:translateY(100%);transition:transform .24s ease;max-height:88vh;overflow:auto;visibility:hidden
   }
   .sheet.on{transform:translateY(0);visibility:visible}
-  .sheet h3{font-size:18px;margin-bottom:12px}
-  .sheet .close{position:absolute;right:14px;top:14px;font-size:18px;color:var(--sub)}
-  .pick{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+  .sheet h3{font-size:18px;margin-bottom:4px;padding-right:34px}
+  .sheet .close{position:absolute;right:14px;top:14px;font-size:18px;color:var(--sub);padding:4px}
+  .sheet-head{margin-bottom:12px}
+  .pick{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
   .pick:last-child{border-bottom:0}
   .pick .btn{padding:7px 11px;font-size:12px;flex:0 0 auto}
+  .tpl-sec{font-size:12px;color:#8A7449;font-weight:700;margin:14px 0 2px;display:flex;justify-content:space-between;align-items:center}
+  .tpl-sec button{font-size:11.5px;color:var(--accent);text-decoration:underline;font-weight:600}
   .nowrap{white-space:nowrap}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   @media (max-width:410px){
     .band h1{font-size:24px}
-    .tab{padding:8px 11px;font-size:12.5px}
-    .quickbar button{font-size:12px;padding:14px 4px;white-space:nowrap}
-    .tabs{gap:6px}
+    .tab{padding:8px 1px;font-size:12px}
+    .dock button{font-size:11.5px;padding:12px 4px}
+    .tabs{gap:5px}
   }
-  @media (max-width:350px){ .band h1{font-size:22px} .tab{font-size:12px;padding:8px 9px} }
+  @media (max-width:350px){ .band h1{font-size:22px} .tab{font-size:11px;padding:8px 0} }
 </style>
 </head>
 <body>
@@ -270,104 +310,71 @@
       <button class="dark-btn" id="btnNew">+ 새 기록</button>
     </div>
     <nav class="tabs" id="tabs">
-      <button class="tab on" data-tab="studio">작업실</button>
-      <button class="tab" data-tab="match">실·도안 매칭</button>
-      <button class="tab" data-tab="calc">게이지·사이즈</button>
-      <button class="tab" data-tab="all">모아보기 <span class="cnt" id="allCnt"></span></button>
+      <button class="tab on" data-tab="studio">작업실<span class="cnt" id="cntStudio"></span></button>
+      <button class="tab" data-tab="yarn">실<span class="cnt" id="cntYarn"></span></button>
+      <button class="tab" data-tab="pattern">도안<span class="cnt" id="cntPattern"></span></button>
+      <button class="tab" data-tab="wish">위시<span class="cnt" id="cntWish"></span></button>
+      <button class="tab" data-tab="all">전체<span class="cnt" id="cntAll"></span></button>
     </nav>
   </header>
   <div class="stitch"></div>
   <div id="banner"></div>
 
   <main>
-    <!-- 작업실 -->
+    <!-- 1. 작업실 -->
     <section id="panel-studio">
-      <div class="sec-head"><h2>지금 뜨는 작품</h2><span class="hint" id="workingCnt"></span></div>
+      <div class="sec-head"><h2>뜨는 중인 작품</h2><span class="hint" id="workingHint"></span></div>
       <div id="workingList"></div>
 
-      <div class="sec-head" style="margin-top:20px"><h2>뜨개 해야 할 일</h2><span class="hint">노션 연동</span></div>
+      <div class="sec-head" style="margin-top:22px"><h2>마무리 중인 작품</h2><span class="hint">다 뜬 뒤 정리·기록만 남음</span></div>
+      <div id="finishingList"></div>
+
+      <div class="sec-head" style="margin-top:22px"><h2>시작 전 준비</h2><span class="hint" id="prepHint">진행대기</span></div>
+      <div id="prepList"></div>
+
+      <div class="sec-head" style="margin-top:22px"><h2>뜨개 해야 할 일</h2><span class="hint">노션 연동</span></div>
       <div class="card" id="todoCard">
         <div id="todoList"></div>
         <button class="btn ghost" id="btnAddTodo" style="width:100%;margin-top:10px">+ 뜨개 할 일 추가</button>
       </div>
     </section>
 
-    <!-- 실·도안 매칭 -->
-    <section id="panel-match" hidden>
-      <div class="sec-head"><h2>내 실로 뜰 수 있는 도안</h2><span class="hint">보유 실 × 스와치</span></div>
-      <div class="card">
-        <div class="field">
-          <label>내 실</label>
-          <select id="yarnSel"></select>
-        </div>
-        <div id="manualYarn" hidden>
-          <div class="grid2">
-            <div class="field"><label>100g당 길이</label><div class="unit"><input id="mYarnPer100" inputmode="decimal" placeholder="예: 308"><em>m</em></div></div>
-            <div class="field"><label>총 보유 길이</label><div class="unit"><input id="mTotal" inputmode="decimal" placeholder="예: 1600"><em>m</em></div></div>
-          </div>
-          <div class="grid2">
-            <div class="field"><label>총 보유 무게</label><div class="unit"><input id="gTotal" inputmode="decimal" placeholder="예: 520"><em>g</em></div></div>
-            <div class="field"><label>1볼/콘 무게</label><div class="unit"><input id="ballG" inputmode="decimal" placeholder="예: 100"><em>g</em></div></div>
-          </div>
-          <div class="field"><label>혼용률 (선택)</label><input id="blend" placeholder="예: 캐시미어10·울40·아크릴30·나일론20"></div>
-        </div>
-        <div class="grid2">
-          <div class="field"><label>내 스와치 · 10cm 코수</label><div class="unit"><input id="mySts" inputmode="decimal" placeholder="예: 21"><em>코</em></div></div>
-          <div class="field"><label>내 스와치 · 10cm 단수</label><div class="unit"><input id="myRows" inputmode="decimal" placeholder="예: 30"><em>단</em></div></div>
-        </div>
-        <button class="btn dark" id="btnMatch" style="width:100%;padding:13px">도안 매칭하기</button>
-        <p class="tiny muted" style="margin:10px 0 0">스와치를 안 떴다면 비워 두세요. 실 굵기(100g당 m)·소요량만으로 맞는 도안과 필요한 볼 수를 계산해 드려요.</p>
-      </div>
-      <div id="matchResult"></div>
+    <!-- 2. 실 -->
+    <section id="panel-yarn" hidden>
+      <div class="sec-head"><h2>내가 가진 실</h2><span class="hint" id="yarnHint"></span></div>
+      <div id="yarnList"></div>
     </section>
 
-    <!-- 게이지·사이즈 -->
-    <section id="panel-calc" hidden>
-      <div class="sec-head"><h2>게이지 · 사이즈 계산</h2><span class="hint">내 게이지 기준 역산</span></div>
-      <div class="card">
-        <div class="field">
-          <label>도안</label>
-          <select id="patSel"></select>
-        </div>
-        <div id="patSpec" class="tiny muted" style="margin:-4px 0 12px"></div>
-        <div class="grid2">
-          <div class="field"><label>내 스와치 · 코수</label><div class="unit"><input id="cMySts" inputmode="decimal" placeholder="예: 25"><em>코</em></div></div>
-          <div class="field"><label>내 스와치 · 단수</label><div class="unit"><input id="cMyRows" inputmode="decimal" placeholder="예: 24"><em>단</em></div></div>
-        </div>
-        <div class="field">
-          <label>원하는 완성 가슴둘레 (선택)</label>
-          <div class="unit"><input id="wantBust" inputmode="decimal" placeholder="예: 100"><em>cm</em></div>
-        </div>
-        <button class="btn dark" id="btnCalc" style="width:100%;padding:13px">계산하기</button>
-      </div>
-      <div id="calcResult"></div>
+    <!-- 3. 도안 -->
+    <section id="panel-pattern" hidden>
+      <div class="sec-head"><h2>내가 가진 도안</h2><span class="hint" id="patternHint"></span></div>
+      <div id="patternList"></div>
     </section>
 
-    <!-- 모아보기 -->
+    <!-- 4. 위시 -->
+    <section id="panel-wish" hidden>
+      <div class="sec-head"><h2>뜨고 싶은 것</h2><span class="hint" id="wishHint"></span></div>
+      <div id="wishList"></div>
+    </section>
+
+    <!-- 5. 전체 -->
     <section id="panel-all" hidden>
-      <div class="sec-head"><h2>모아보기</h2><span class="hint">도안 · 실 · 작품</span></div>
+      <div class="sec-head"><h2>전체 보기</h2><span class="hint">실 · 도안 · 완료 · 중지</span></div>
       <div class="seg" id="segAll">
         <button class="on" data-g="all">전체</button>
-        <button data-g="pattern">도안</button>
         <button data-g="yarn">실</button>
-        <button data-g="project">작품</button>
-      </div>
-      <div class="seg sub" id="segProjectStatus" hidden>
-        <button class="on" data-ps="all">전체</button>
-        <button data-ps="진행중">뜨는 중</button>
-        <button data-ps="중단">중지</button>
-        <button data-ps="진행완료">완성</button>
-        <button data-ps="진행대기">시작 전</button>
+        <button data-g="pattern">도안</button>
+        <button data-g="done">완료</button>
+        <button data-g="stopped">중지</button>
       </div>
       <div class="field" style="margin-bottom:10px"><input id="q" placeholder="이름·디자이너·실로 찾기"></div>
       <div id="allList"></div>
     </section>
   </main>
 
-  <div class="quickbar">
-    <button data-quick="match">실 도안 찾기</button>
-    <button data-quick="calc">게이지 · 사이즈 계산</button>
-    <button data-quick="todo">+ 할 일</button>
+  <div class="dock" id="dock">
+    <button data-tool="match">🧶 실 · 도안 매칭 도구</button>
+    <button data-tool="calc">📐 게이지 · 사이즈 계산기</button>
   </div>
 </div>
 
@@ -385,13 +392,61 @@
 
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet"></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="photoInput" accept="image/*" class="sr">
+
+<!-- 도구는 여기 있다가 시트로 옮겨간다 -->
+<div id="toolHome" hidden>
+  <section id="tool-match">
+    <div class="field">
+      <label>내 실</label>
+      <select id="yarnSel"></select>
+    </div>
+    <div id="manualYarn" hidden>
+      <div class="grid2">
+        <div class="field"><label>100g당 길이</label><div class="unit"><input id="mYarnPer100" inputmode="decimal" placeholder="예: 308"><em>m</em></div></div>
+        <div class="field"><label>총 보유 길이</label><div class="unit"><input id="mTotal" inputmode="decimal" placeholder="예: 1600"><em>m</em></div></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>총 보유 무게</label><div class="unit"><input id="gTotal" inputmode="decimal" placeholder="예: 520"><em>g</em></div></div>
+        <div class="field"><label>1볼/콘 무게</label><div class="unit"><input id="ballG" inputmode="decimal" placeholder="예: 100"><em>g</em></div></div>
+      </div>
+      <div class="field"><label>혼용률 (선택)</label><input id="blend" placeholder="예: 캐시미어10·울40·아크릴30·나일론20"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>내 스와치 · 10cm 코수</label><div class="unit"><input id="mySts" inputmode="decimal" placeholder="예: 21"><em>코</em></div></div>
+      <div class="field"><label>내 스와치 · 10cm 단수</label><div class="unit"><input id="myRows" inputmode="decimal" placeholder="예: 30"><em>단</em></div></div>
+    </div>
+    <button class="btn dark" id="btnMatch" style="width:100%;padding:13px">도안 매칭하기</button>
+    <p class="tiny muted" style="margin:10px 0 0">스와치를 안 떴다면 비워 두세요. 실 굵기(100g당 m)·소요량만으로 맞는 도안과 필요한 볼 수를 계산해 드려요.</p>
+    <div id="matchResult"></div>
+  </section>
+
+  <section id="tool-calc">
+    <div class="field">
+      <label>도안</label>
+      <select id="patSel"></select>
+    </div>
+    <div id="patSpec" class="tiny muted" style="margin:-4px 0 12px"></div>
+    <div class="grid2">
+      <div class="field"><label>내 스와치 · 코수</label><div class="unit"><input id="cMySts" inputmode="decimal" placeholder="예: 25"><em>코</em></div></div>
+      <div class="field"><label>내 스와치 · 단수</label><div class="unit"><input id="cMyRows" inputmode="decimal" placeholder="예: 24"><em>단</em></div></div>
+    </div>
+    <div class="field">
+      <label>원하는 완성 가슴둘레 (선택)</label>
+      <div class="unit"><input id="wantBust" inputmode="decimal" placeholder="예: 100"><em>cm</em></div>
+    </div>
+    <button class="btn dark" id="btnCalc" style="width:100%;padding:13px">계산하기</button>
+    <div id="calcResult"></div>
+  </section>
+</div>
 
 <script>
 /* ============================================================
    뜨개 작업실 — 통계·계산은 전부 이 브라우저에서 (피클 한도 0)
    노션 읽기/쓰기는 Cloudflare Worker(`/knitting/*`, X-Knit-Key) 경유.
+   2026-12-02 — 5탭 개편(작업실·실·도안·위시·전체) + 도구를 하단 바로 분리
    ============================================================ */
 const API_BASE = 'https://family-notion.mynamebiya.workers.dev';
 const KEY_STORE = 'knit.studio.key';
@@ -405,9 +460,10 @@ const todayIso = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.t
 const d2 = (iso) => { if (!iso) return ''; const s = String(iso).slice(0, 10); return s.slice(5, 7) + '/' + s.slice(8, 10); };
 
 const S = {
-  key: '', demo: false, specs: [], tab: 'studio', group: 'all', pstatus: 'all', q: '',
+  key: '', demo: false, specs: [], tab: 'studio', group: 'all', q: '',
   data: { projects: [], patterns: [], yarns: [], todos: [], steps: {}, photos: {}, today: '' },
-  match: null, calc: null, todoOpen: false, newStepFor: null, sheet: null,
+  match: null, calc: null, newStepFor: null, tplItems: [], finPhoto: null, photoBackTo: null,
+  detailCache: {},
 };
 const DEMO_KEY = '__demo__';
 
@@ -420,10 +476,9 @@ const PST = {
   '진행완료': { label: '완성', chip: 'chip grey' },
   '진행대기': { label: '시작 전', chip: 'chip grey' },
 };
-const PST_LABEL = { all: '전체', '진행중': '뜨는 중', '중단': '중지', '진행완료': '완성', '진행대기': '시작 전' };
 function stOf(p) {
   const st = (p && p.status) || '';
-  return PST[st] || { label: st || '—', chip: 'chip grey' };
+  return PST[st] || { label: st || '시작 전', chip: 'chip grey' };
 }
 
 /* ---------- 실 스펙 보조 (노션 칸이 비어 있을 때만) ---------- */
@@ -439,15 +494,46 @@ const YARN_SPECS = [
   { like: /큐키|쿠키/, g: null, m: null, needle: '4.0~5.0mm', gauge: '', fiber: 'Super fine Wool 65%·Nep 5%·Cash Nylon 30%' },
 ];
 
+/* ---------- 단계 단계(phase) ----------
+   노션 to_do 블록에는 분류 칸이 없어서 문장으로 알아본다.
+   마무리(정리·세탁·치수·평가) → 준비(스와치·게이지·소요량) → 나머지는 뜨는 중. */
+const FINISH_RE = /블로킹|세탁|다림질|치수|무게|평가|입어\s?보|착용감|실\s?끝|실잔치|사진\s?남기|완성\s?사진|마무리|솜\s?모양|모양\s?잡|단추|여밈단\s?정리/;
+const PREP_RE = /스와치|게이지\s?재|게이지\s?확인|사이즈\s?결정|사이즈\s?고르|소요량|도안\s?읽|실\s?고르|바늘\s?고르|준비/;
+function phaseOf(text) {
+  const t = String(text || '');
+  if (FINISH_RE.test(t)) return 'finish';
+  if (PREP_RE.test(t)) return 'prep';
+  return 'knit';
+}
+const PHASE_LABEL = { prep: '준비', knit: '뜨는 중', finish: '마무리' };
+
+/* ---------- 단계 템플릿 (작품 종류별 원터치) ---------- */
+const TPL = {
+  prep: ['스와치 떠서 10cm 게이지 재기', '도안 사이즈·여유 결정하기', '실 소요량 확인하기', '원작 실과 내 실 굵기 비교하기'],
+  garment: {
+    knit: ['몸통 뜨기 (밑단부터)', '소매 분리하고 소매 뜨기', '고무단·밑단 정리하기', '목둘레 코 줍고 마무리하기'],
+    finish: ['실 끝 정리하기', '세탁·블로킹하기', '세탁 후 치수·무게 재기', '입어보고 착용감 평가하기', '완성 사진 남기기'],
+  },
+  toy: {
+    knit: ['머리·몸통 뜨기', '귀·팔·다리 부속 뜨기', '솜 채우고 몸통 연결하기', '표정 자수·마감하기'],
+    finish: ['실 끝 정리하기', '모양 잡아 다림질·블로킹하기', '완성 치수·무게 재기', '완성 사진 남기기'],
+  },
+};
+function isToy(p) { return /소품|인형/.test(String(p && p.type || '')); }
+function isCardigan(p) { return /가디건/.test(String(p && (p.title || '') + ' ' + (p.type || ''))); }
+
 /* ---------- 유틸 ---------- */
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1900);
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2100);
 }
 function specFor(name) {
   const n = String(name || '');
   return S.specs.find((p) => (p.match || []).some((m) => n && (n.includes(m) || m.includes(n))));
 }
+function findProj(id) { return (S.data.projects || []).find((p) => p.id === id) || null; }
+function findPat(id) { return (S.data.patterns || []).find((p) => p.id === id) || null; }
+function findYarn(id) { return (S.data.yarns || []).find((y) => y.id === id) || null; }
 
 /* ============================================================
    노션 연동
@@ -472,10 +558,10 @@ async function boot() {
   try {
     const d = await api('/knitting/bootstrap');
     S.data = d;
+    S.detailCache = {};
     renderAll();
   } catch (err) {
     if (err.code === 401) { showGate('열람 키가 맞지 않아요. 다시 넣어 주세요.'); return; }
-    // Worker 가 아직 /knitting 을 모르거나 네트워크 문제 → 예시 화면
     loadDemo(err.code === 404 || /not|404|새 코드/i.test(err.message)
       ? 'Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록이 떠요.'
       : '노션 Worker 에 연결하지 못했어요 — 아직 Deploy 전이거나 네트워크 문제예요. 지금은 예시 데이터로 보고 있어요.');
@@ -510,22 +596,18 @@ function parseYarnAmounts(y) {
   const amtText = String(y.amount || '');
   const text = [lenText, amtText].filter(Boolean).join(' / ');
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
-  /* "100g당 212.5m"처럼 100g 기준 길이를 직접 적어 둔 값 (합사·2합 기준 등) */
   const per100g = parsePer100g(lenText) || parsePer100g(y.weightText);
 
-  /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m", "1볼 100g / 230m") */
   const ug = lenText.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,8}([\d,]+(?:\.\d+)?)\s*g/i);
   const um = lenText.match(/(?:콘당|볼당|1\s*볼|1\s*콘)[^]{0,28}?(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
   const unitG = ug ? num(ug[1]) : (spec ? spec.g : null);
   const unitM = um ? num(um[1]) : (spec && unitG ? Math.round((unitG / spec.g) * spec.m) : null);
 
-  /* 총량 표기("총 520g / 1,600m")가 있으면 그 값을 먼저 */
   const totG = text.match(/총\s*([\d,]+(?:\.\d+)?)\s*g/i);
   const totM = text.match(/총\s*([\d,]+(?:\.\d+)?)\s*m/i);
   let g = totG ? num(totG[1]) : null;
   let m = totM ? num(totM[1]) : null;
 
-  /* 수량 칸의 개수("2볼", "3콘") × 1볼/1콘 스펙 — "대략"이 붙으면 계산하지 않는다 */
   const cnt = amtText.match(/(\d+)\s*(볼|콘|타래|개)/);
   const approx = /대략|약|쯤|정도/.test(amtText);
   if (cnt && !approx) {
@@ -543,9 +625,8 @@ function parseYarnAmounts(y) {
 function buildYarns() {
   return (S.data.yarns || []).map((y) => {
     const a = parseYarnAmounts(y);
-    const measured = parseMeasuredGauges(y.weightText);
+    const measured = parseMeasuredGauges(y.weightText) || [];
     const labelGauge = (a.spec ? a.spec.gauge : (y.weightText || '')) || '';
-    /* 라벨 게이지가 없으면 노션에 적어 둔 내 실측 콧수로 굵기를 가늠한다 */
     const stsNum = parseSts(labelGauge) || (measured[0] ? Number(measured[0].sts) : null);
     const mPer100g = a.per100g || (a.m && a.g ? (a.m / a.g) * 100 : (a.spec && a.spec.m && a.spec.g ? (a.spec.m / a.spec.g) * 100 : null));
     return {
@@ -564,13 +645,11 @@ function buildYarns() {
   });
 }
 
-/* 실 굵기 비교는 ‘10cm 코수’ 기준이 가장 믿을 만하다 (m/100g은 같은 굵기도 편차가 큼) */
 function stsClass(v) {
   if (!v) return null;
   if (v >= 32) return 0; if (v >= 28) return 1; if (v >= 24) return 2; if (v >= 22) return 3;
   if (v >= 20) return 4; if (v >= 18) return 5; if (v >= 15) return 6; return 7;
 }
-/* 노션 「실 굵기」에 적은 내 실측(예: "내 실측(진저 퍼플): 4.0mm 22코×26단 / 4.5mm 20코×26단")을 읽는다 */
 function parseMeasuredGauges(text) {
   const t = String(text || '');
   const i = t.search(/실측/);
@@ -582,10 +661,8 @@ function parseMeasuredGauges(text) {
   while ((m = re.exec(seg))) out.push({ needle: m[1] + 'mm', sts: m[2], rows: m[3] });
   return out;
 }
-/* "100g당 212.5m" · "2합 기준 100g당 212.5m" · "1볼 100g / 230m" → 100g당 m */
 function parsePer100g(text) {
   const t = String(text || '');
-  /* 100g 기준을 콕 집어 적은 값이 우선 ("1합 100g / 425m (2합 100g당 212.5m)" 같은 표기) */
   const explicit = t.match(/100\s*g\s*(?:당|기준)[^0-9]{0,6}([\d,]+(?:\.\d+)?)\s*m/i);
   if (explicit) return num(explicit[1]);
   const plain = t.match(/100\s*g\s*[/·,]?\s*(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
@@ -595,7 +672,6 @@ function parseSts(text) {
   const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*코/);
   return m ? Number(m[1]) : null;
 }
-
 function weightClass(mPer100g) {
   if (!mPer100g) return null;
   if (mPer100g > 600) return { name: '레이스', idx: 0 };
@@ -607,7 +683,6 @@ function weightClass(mPer100g) {
   if (mPer100g > 95) return { name: '벌키', idx: 6 };
   return { name: '슈퍼벌키', idx: 7 };
 }
-
 function buildPatterns() {
   return (S.data.patterns || []).map((p) => {
     const spec = specFor(p.title);
@@ -621,14 +696,13 @@ function buildPatterns() {
     };
   });
 }
-
 function findPatternFor(title) {
   const t = String(title || '').trim();
   if (!t) return null;
   const pats = buildPatterns();
   const byName = pats.find((p) => {
-    const base = p.title.split(' (')[0];
-    return t.includes(base) || base.includes(t);
+    const base = String(p.title || '').split(' (')[0];
+    return base && (t.includes(base) || base.includes(t));
   });
   if (byName) return byName;
   return pats.find((p) => (p.spec && (p.spec.match || []).some((m) => t.includes(m) || m.includes(t)))) || null;
@@ -639,18 +713,49 @@ function findPatternFor(title) {
    ============================================================ */
 function renderAll() {
   $('#app').hidden = false;
-  renderMeta(); renderStudio(); renderMatchShell(); renderCalcShell(); renderAllList();
+  renderMeta();
+  renderStudio();
+  renderYarnTab();
+  renderPatternTab();
+  renderWishTab();
+  renderAllList();
+  renderMatchShell();
+  renderCalcShell();
+}
+
+function stepsOf(pid) { return (S.data.steps && S.data.steps[pid]) || []; }
+function checkedCount(steps) { return steps.filter((s) => s.checked).length; }
+function nextStepOf(steps) { return steps.find((s) => !s.checked) || null; }
+
+/* 작품 분류: 준비 / 뜨는 중 / 마무리 중 / 완료 / 중지 */
+function bucketOf(p) {
+  const st = p.status || '';
+  if (st === '진행완료') return 'done';
+  if (st === '중단') return 'stopped';
+  if (st !== '진행중') return 'prep';
+  const steps = stepsOf(p.id);
+  if (!steps.length) return 'working';
+  const open = steps.filter((s) => !s.checked);
+  const finishSteps = steps.filter((s) => phaseOf(s.text) === 'finish');
+  const openKnit = open.filter((s) => phaseOf(s.text) !== 'finish');
+  if (finishSteps.length && !openKnit.length) return 'finishing';
+  return 'working';
 }
 
 function renderMeta() {
   const ps = S.data.projects || [];
-  const working = ps.filter((p) => p.status === '진행중').length;
-  const todos = (S.data.todos || []).filter((t) => t.knit && !t.done).length;
+  const b = { working: 0, finishing: 0, prep: 0, done: 0, stopped: 0 };
+  ps.forEach((p) => { b[bucketOf(p)] = (b[bucketOf(p)] || 0) + 1; });
+  const owned = buildPatterns().filter((p) => p.owned).length;
+  const wish = wishCount();
   const d = new Date(Date.now() + 9 * 3600e3);
   const days = ['일', '월', '화', '수', '목', '금', '토'];
-  $('#metaLine').textContent = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${days[d.getUTCDay()]}요일 · 진행중 ${working} · 할 일 ${todos}`;
-  const cnt = [...ps, ...(S.data.patterns || []), ...(S.data.yarns || [])].length;
-  $('#allCnt').textContent = cnt;
+  $('#metaLine').textContent = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${days[d.getUTCDay()]}요일 · 뜨는 중 ${b.working} · 마무리 중 ${b.finishing}`;
+  $('#cntStudio').textContent = String(b.working + b.finishing);
+  $('#cntYarn').textContent = String(buildYarns().length);
+  $('#cntPattern').textContent = String(owned);
+  $('#cntWish').textContent = String(wish);
+  $('#cntAll').textContent = String(buildYarns().length + buildPatterns().length + b.done + b.stopped);
 }
 
 function thumbOfProject(p) {
@@ -660,11 +765,7 @@ function thumbOfProject(p) {
   return `<div class="thumb">${initial}</div>`;
 }
 
-/* ---------- 코멘트 · 완성 정보 ---------- */
-function findProj(id) { return (S.data.projects || []).find((p) => p.id === id) || null; }
-function findPat(id) { return (S.data.patterns || []).find((p) => p.id === id) || null; }
-function findYarn(id) { return (S.data.yarns || []).find((y) => y.id === id) || null; }
-
+/* ---------- 코멘트 ---------- */
 function memoOf(kind, id) {
   if (kind === 'project') { const p = findProj(id); return p ? (p.note || '') : ''; }
   if (kind === 'pattern') { const p = findPat(id); return p ? (p.comment || '') : ''; }
@@ -683,71 +784,153 @@ function doneLine(p) {
   if (p.usedM) parts.push(fmt(p.usedM) + 'm');
   if (!parts.length && p.usedText) parts.push(p.usedText);
   if (!parts.length) return '';
-  return `<p class="fin-line">🧶 사용 ${parts.join(' · ')}${p.doneSize ? ' · ' + esc(p.doneSize) : ''}</p>`;
+  return `<p class="fin-line">🧶 사용 ${parts.join(' · ')}${p.doneSize && p.doneSize !== '-' ? ' · ' + esc(p.doneSize) : ''}</p>`;
 }
 
-function stepRows(p) {
-  const steps = (S.data.steps && S.data.steps[p.id]) || [];
+/* ---------- 단계 줄 ---------- */
+function stepRow(p, s, next) {
+  const phase = phaseOf(s.text);
+  const isNext = next && next.id === s.id;
+  const tools = phase === 'finish' && !s.checked
+    ? `<span class="tools"><button data-finishquick="${p.id}">치수·무게 입력</button><button data-memo="project:${p.id}">코멘트 남기기</button></span>`
+    : '';
+  return `<div class="step ${s.checked ? 'done' : ''} ${isNext ? 'next-step' : ''}" data-step="${s.id}" data-pid="${p.id}">
+    <span class="box">${s.checked ? '✓' : ''}</span>
+    <span class="txt">${esc(s.text)}<span class="phase">${PHASE_LABEL[phase]}</span>${tools}</span>
+    <button class="del" data-delstep="${s.id}" data-pid="${p.id}" aria-label="단계 지우기">✕</button>
+  </div>`;
+}
+function stepsBlock(p, steps, next) {
   if (!steps.length) {
-    return `<div class="tiny muted" style="padding:4px 0 2px">아직 단계가 없어요. 다음에 할 일을 적어 두면 진행률이 채워져요.</div>`;
+    return `<div class="tiny muted" style="padding:6px 0 2px">아직 단계가 없어요. <b>+ 템플릿 넣기</b>로 준비·뜨는 중·마무리 단계를 한 번에 넣어 보세요.</div>`;
   }
-  return steps.map((s) => `
-    <div class="step ${s.checked ? 'done' : ''}" data-step="${s.id}" data-pid="${p.id}">
-      <span class="box">${s.checked ? '✓' : ''}</span>
-      <span class="txt">${esc(s.text)}</span>
-      <button class="del" data-delstep="${s.id}" data-pid="${p.id}" aria-label="단계 지우기">✕</button>
-    </div>`).join('');
+  return steps.map((s) => stepRow(p, s, next)).join('');
 }
 
-function progressOf(p) {
-  const steps = (S.data.steps && S.data.steps[p.id]) || [];
-  if (!steps.length) return null;
-  return Math.round((steps.filter((s) => s.checked).length / steps.length) * 100);
+/* ---------- 작업실 카드 (뜨는 중 · 마무리 중) ---------- */
+function workCard(p, bucket) {
+  const steps = stepsOf(p.id);
+  const next = nextStepOf(steps);
+  const done = checkedCount(steps);
+  const total = steps.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const pat = findPatternFor(p.title);
+  const gauge = pat && pat.gauge;
+  const sub = [p.subYarn, p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [p.origYarn, p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
+  const banner = next
+    ? `<div class="next ${bucket === 'finishing' ? 'warm' : ''}">
+         <span class="lab">다음 할 일 :</span>
+         <strong>${esc(next.text)}</strong>
+         <span class="cnt">${done} / ${total}</span>
+       </div>`
+    : `<div class="next ${bucket === 'finishing' ? 'warm' : ''}">
+         <span class="lab">다음 할 일 :</span>
+         <strong>${total ? '모든 단계를 마쳤어요' : '단계를 정해 보세요'}</strong>
+         <span class="cnt">${total ? done + ' / ' + total : ''}</span>
+         ${total ? '' : `<button class="mini" data-tpl="${p.id}">템플릿</button>`}
+       </div>`;
+  return `<article class="card proj" data-cardproj="${p.id}">
+    ${banner}
+    <div class="proj-top">
+      ${thumbOfProject(p)}
+      <div class="proj-main">
+        <div class="badges">
+          <span class="${bucket === 'finishing' ? 'chip wish' : 'chip'}">${bucket === 'finishing' ? '마무리 중' : '뜨는 중'}</span>
+          <span class="when">${p.start ? d2(p.start) + ' 시작' : '시작일 미기록'}</span>
+        </div>
+        <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
+        <p class="sub">${esc(sub)}</p>
+        <div class="bar"><i style="width:${pct}%"></i><span>${done}/${total} · ${pct}%</span></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="steps-h"><span>${bucket === 'finishing' ? '마무리 단계' : '단계'}</span><span>${total ? done + '/' + total : ''}</span></div>
+      ${stepsBlock(p, steps, next)}
+      ${S.newStepFor === p.id ? `
+        <div class="inline-add">
+          <input id="newStepInput" placeholder="예: 몸통 45단까지 뜨기" maxlength="120">
+          <button data-savestep="${p.id}">+</button>
+        </div>` : ''}
+      <div class="row-btns" style="margin-top:9px">
+        <button class="btn sm ghost" data-tpl="${p.id}">+ 템플릿 넣기</button>
+        <button class="btn sm ghost" data-addstep="${p.id}">+ 단계 추가</button>
+      </div>
+    </div>
+    ${memoHtml('project', p.id)}
+    <div class="row-btns">
+      <button class="btn" data-photo="${p.id}">사진 추가</button>
+      <button class="btn" data-detail="${p.id}">기록·사진 보기</button>
+      <button class="btn dark" data-finish="${p.id}">${bucket === 'finishing' ? '완료로 넘기기' : '완료 처리'}</button>
+    </div>
+  </article>`;
+}
+
+/* ---------- 시작 전(준비) 카드 ---------- */
+function prepCard(p) {
+  const steps = stepsOf(p.id);
+  const next = nextStepOf(steps);
+  const done = checkedCount(steps);
+  const pat = findPatternFor(p.title);
+  const gauge = pat && pat.gauge;
+  const sub = [p.subYarn, p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [p.origYarn, p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
+  return `<article class="card proj">
+    <div class="next" style="background:#5E4B33">
+      <span class="lab">다음 할 일 :</span>
+      <strong>${next ? esc(next.text) : '준비 단계를 넣어 보세요'}</strong>
+      <span class="cnt">${steps.length ? done + ' / ' + steps.length : ''}</span>
+    </div>
+    <div class="proj-top">
+      ${thumbOfProject(p)}
+      <div class="proj-main">
+        <div class="badges"><span class="chip grey">시작 전</span><span class="when">${p.size && p.size !== '-' ? esc(p.size) : '사이즈 미정'}</span></div>
+        <h3>${esc(p.title)}</h3>
+        <p class="sub">${esc(sub)}</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="steps-h"><span>준비 단계</span><span>${steps.length ? done + '/' + steps.length : ''}</span></div>
+      ${stepsBlock(p, steps, next)}
+      ${S.newStepFor === p.id ? `
+        <div class="inline-add">
+          <input id="newStepInput" placeholder="예: 스와치 뜨기" maxlength="120">
+          <button data-savestep="${p.id}">+</button>
+        </div>` : ''}
+      <div class="row-btns" style="margin-top:9px">
+        <button class="btn sm ghost" data-tpl="${p.id}">+ 템플릿 넣기</button>
+        <button class="btn sm ghost" data-addstep="${p.id}">+ 단계 추가</button>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="btn ghost" data-detail="${p.id}">기록 보기</button>
+      <button class="btn dark" data-start="${p.id}">뜨기 시작</button>
+    </div>
+  </article>`;
 }
 
 function renderStudio() {
-  const ps = (S.data.projects || []).filter((p) => p.status === '진행중');
-  $('#workingCnt').textContent = `진행중 ${ps.length}건`;
-  $('#workingList').innerHTML = ps.length ? ps.map((p) => {
-    const pr = progressOf(p);
-    const steps = (S.data.steps && S.data.steps[p.id]) || [];
-    const photos = (S.data.photos && S.data.photos[p.id]) || [];
-    const pat = findPatternFor(p.title);
-    const gauge = pat && pat.gauge;
-    const sub = [p.subYarn, p.subNeedle || (gauge && gauge.needle)].filter(Boolean).join(' · ') || [p.origYarn, p.origNeedle].filter(Boolean).join(' · ') || '실·바늘 정보 없음';
-    return `
-    <article class="card proj">
-      <div class="proj-top">
-        ${thumbOfProject(p)}
-        <div class="proj-main">
-          <div class="badges">
-            <span class="chip">뜨는 중</span>
-            <span class="when">${p.start ? d2(p.start) + ' 시작' : '시작일 미기록'}</span>
-          </div>
-          <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small>· ${esc(p.size)}</small>` : ''}</h3>
-          <p class="sub">${esc(sub)}</p>
-          ${pr == null ? '' : `<div class="bar"><i style="width:${pr}%"></i><span>${pr}%</span></div>`}
-        </div>
-      </div>
-      <div class="steps">
-        <div class="steps-h"><span>다음에 할 단계</span><span>${steps.length ? steps.filter((s) => s.checked).length + '/' + steps.length : ''}</span></div>
-        ${stepRows(p)}
-        ${S.newStepFor === p.id ? `
-          <div class="inline-add">
-            <input id="newStepInput" placeholder="예: 몸통 45단까지 뜨기" maxlength="120">
-            <button data-savestep="${p.id}">+</button>
-          </div>` : `<button class="chip plain" data-addstep="${p.id}" style="margin-top:6px">+ 단계 추가</button>`}
-      </div>
-      ${memoHtml('project', p.id)}
-      ${photos.length ? `<div class="gallery">${photos.slice(-4).map((ph) => `<img src="${esc(ph && ph.url ? ph.url : ph)}" alt="">`).join('')}</div>` : ''}
-      <div class="row-btns">
-        <button class="btn" data-photo="${p.id}">사진 추가</button>
-        <button class="btn" data-gauge="${p.id}">게이지·사이즈</button>
-        <button class="btn" data-done="${p.id}">완료 처리</button>
-      </div>
-    </article>`;
-  }).join('') : `<div class="empty">지금 뜨는 작품이 없어요.<br>모아보기에서 <b>진행대기</b> 작품을 시작해 보세요.</div>`;
+  const ps = S.data.projects || [];
+  const working = ps.filter((p) => bucketOf(p) === 'working');
+  const finishing = ps.filter((p) => bucketOf(p) === 'finishing');
+  const prep = ps.filter((p) => bucketOf(p) === 'prep');
 
+  $('#workingHint').textContent = working.length ? `${working.length}건` : '없음';
+  $('#workingList').innerHTML = working.length
+    ? working.map((p) => workCard(p, 'working')).join('')
+    : `<div class="empty">지금 뜨는 작품이 없어요.<br>아래 <b>시작 전 준비</b>에서 작품을 시작해 보세요.</div>`;
+
+  $('#finishingList').innerHTML = finishing.length
+    ? finishing.map((p) => workCard(p, 'finishing')).join('')
+    : `<div class="empty" style="padding:14px">마무리만 남은 작품은 없어요.<br><span class="tiny">다 뜬 뒤 세탁·치수·평가 단계가 남으면 여기로 옮겨져요.</span></div>`;
+
+  $('#prepHint').textContent = prep.length ? `${prep.length}건` : '없음';
+  $('#prepList').innerHTML = prep.length
+    ? prep.map(prepCard).join('')
+    : `<div class="empty" style="padding:14px">진행대기 작품이 없어요.</div>`;
+
+  renderTodos();
+}
+
+function renderTodos() {
   const todos = (S.data.todos || []).filter((t) => t.knit);
   const today = S.data.today || todayIso();
   $('#todoList').innerHTML = todos.length ? todos.map((t) => `
@@ -759,10 +942,187 @@ function renderStudio() {
     </div>`).join('') : `<div class="empty" style="border:0;padding:12px">뜨개 관련 할 일이 없어요.</div>`;
 }
 
+/* ---------- 2. 실 탭 ---------- */
+function yarnCard(y) {
+  const specs = [];
+  if (y.mPer100g) specs.push(['100g당', f1(y.mPer100g) + 'm']);
+  if (y.m) specs.push(['총 길이', fmt(y.m) + 'm']);
+  if (y.g) specs.push(['총 무게', fmt(y.g) + 'g']);
+  if (y.weightClass) specs.push(['실 굵기', y.weightClass.name]);
+  if (y.amount) specs.push(['잔여량', y.amount]);
+  const measured = (y.measured || []).map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ');
+  return `<article class="card">
+    <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
+    <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
+    ${y.color || y.amount ? `<p class="sub">${esc([y.color, y.amount].filter(Boolean).join(' · '))}</p>` : ''}
+    ${specs.length ? `<div class="specs">${specs.map(([k, v]) => `<div><em>${esc(k)}</em><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${y.fiber ? `<p class="tiny muted" style="margin:7px 0 0">${esc(y.fiber)}</p>` : ''}
+    ${(y.gaugeText || y.needle) ? `<p class="tiny muted" style="margin:4px 0 0">${(y.gaugeText && (y.measured || []).length) ? '라벨 ' : ''}${esc(y.gaugeText)}${y.gaugeText && y.needle ? ' · ' : ''}${esc(y.needle || '')}</p>` : ''}
+    ${measured ? `<p class="tiny" style="margin:4px 0 0;color:#2F2419">내 실측 ${measured}</p>` : ''}
+    ${memoHtml('yarn', y.id)}
+    <div class="row-btns"><button class="btn" data-tomatch="${esc(y.name)}">이 실로 뜰 도안 찾기 ↗</button></div>
+  </article>`;
+}
+function renderYarnTab() {
+  const yarns = buildYarns();
+  $('#yarnHint').textContent = yarns.length ? `${yarns.length}종` : '';
+  $('#yarnList').innerHTML = yarns.length
+    ? yarns.map(yarnCard).join('')
+    : `<div class="empty">보유 실이 없어요.</div>`;
+}
+
+/* ---------- 3. 도안 탭 ---------- */
+function patternCard(p, mode) {
+  const sizes = p.sizes.filter((s) => s.bust).map((s) => s.label + ' ' + s.bust).join(' / ');
+  const head = mode === 'wish'
+    ? `<div class="badges"><span class="chip wish">위시</span><span class="when">${p.owned ? '도안 보유 ✓' : '아직 없음'}</span></div>`
+    : `<div class="badges"><span class="chip grey">${esc(p.category || '도안')}</span><span class="when">도안 보유 ✓</span></div>`;
+  return `<article class="card match">
+    ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
+    <div style="flex:1;min-width:0">
+      ${head}
+      <h3 style="margin-top:4px">${esc(p.title)}</h3>
+      <p class="sub">${esc(p.designer || '')}</p>
+      <p class="tiny" style="margin:5px 0 0">${p.gauge ? `${p.gauge.sts}코×${p.gauge.rows}단 @${esc(p.gauge.needle || '—')}` : '게이지 미기재'}${p.mPer100g ? ` · 100g당 ${f1(p.mPer100g)}m` : ''}</p>
+      ${sizes ? `<p class="tiny muted" style="margin:3px 0 0">가슴 ${esc(sizes)}</p>` : ''}
+      ${p.spec && p.spec.yarn ? `<p class="tiny muted" style="margin:3px 0 0">원작 실: ${esc(p.spec.yarn.name)}</p>` : ''}
+      ${memoHtml('pattern', p.id)}
+      <div class="row-btns" style="margin-top:8px">
+        ${p.gauge ? `<button class="btn sm" data-tocalc="${p.id}">게이지로 사이즈 계산 ↗</button>` : ''}
+        ${mode === 'wish' ? (p.owned
+          ? `<button class="btn sm ghost" data-owned="${p.id}:0">보유 취소</button>`
+          : `<button class="btn sm dark" data-owned="${p.id}:1">샀어요 · 보유로</button>`) : ''}
+      </div>
+      ${p.url ? `<a class="tag" href="${esc(p.url)}" target="_blank" rel="noopener">도안 보기 ↗</a>` : ''}
+    </div>
+  </article>`;
+}
+function renderPatternTab() {
+  const owned = buildPatterns().filter((p) => p.owned);
+  $('#patternHint').textContent = owned.length ? `${owned.length}개` : '';
+  $('#patternList').innerHTML = owned.length
+    ? owned.map((p) => patternCard(p, 'owned')).join('')
+    : `<div class="empty">도안 보유 ✓ 표시된 도안이 없어요.</div>`;
+}
+
+/* ---------- 4. 위시 탭 ---------- */
+function wishCount() {
+  const pats = buildPatterns().filter((p) => !p.owned).length;
+  const preps = (S.data.projects || []).filter((p) => bucketOf(p) === 'prep').length;
+  return pats + preps;
+}
+function renderWishTab() {
+  const wishPats = buildPatterns().filter((p) => !p.owned);
+  const preps = (S.data.projects || []).filter((p) => bucketOf(p) === 'prep');
+  $('#wishHint').textContent = `${wishPats.length + preps.length}개`;
+  const patHtml = wishPats.length
+    ? `<div class="sec-head" style="margin:4px 2px 8px"><h2 style="font-size:15px">갖고 싶은 도안</h2><span class="hint">${wishPats.length}</span></div>` + wishPats.map((p) => patternCard(p, 'wish')).join('')
+    : '';
+  const prepHtml = preps.length
+    ? `<div class="sec-head" style="margin:18px 2px 8px"><h2 style="font-size:15px">뜨고 싶은 작품 (시작 전)</h2><span class="hint">${preps.length}</span></div>` + preps.map((p) => `
+      <article class="card">
+        <div class="badges"><span class="chip grey">시작 전</span><span class="when">${p.size && p.size !== '-' ? esc(p.size) : '사이즈 미정'}</span></div>
+        <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}</h3>
+        <p class="sub">${esc([p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음')}${p.type ? ' · ' + esc(p.type) : ''}</p>
+        ${memoHtml('project', p.id)}
+        <div class="row-btns">
+          <button class="btn ghost" data-detail="${p.id}">기록 보기</button>
+          <button class="btn dark" data-start="${p.id}">뜨기 시작</button>
+        </div>
+      </article>`).join('')
+    : '';
+  $('#wishList').innerHTML = patHtml + prepHtml || `<div class="empty">위시 목록이 비어 있어요.</div>`;
+}
+
+/* ---------- 5. 전체 탭 ---------- */
+function projectMiniCard(p) {
+  const st = stOf(p);
+  return `<article class="card" data-cardproj="${p.id}">
+    <div class="badges"><span class="${st.chip}">${esc(st.label)}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? ' · ' + d2(p.done) + ' 완료' : ''}</span></div>
+    <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
+    <p class="sub">${[p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음'}${p.type ? ' · ' + esc(p.type) : ''}</p>
+    ${doneLine(p)}
+    ${memoHtml('project', p.id)}
+    <div class="row-btns" style="margin-top:7px">
+      <button class="btn sm" data-detail="${p.id}">기록·사진 보기</button>
+      ${p.status === '중단' ? `<button class="btn sm ghost" data-resume="${p.id}">다시 뜨기</button>` : ''}
+      ${p.status === '진행완료' ? `<button class="btn sm ghost" data-finish="${p.id}">완성 정보 수정</button>` : ''}
+    </div>
+    ${p.url ? `<a class="tag" href="${esc(p.url)}" target="_blank" rel="noopener" style="margin-top:8px">노션에서 보기 ↗</a>` : ''}
+  </article>`;
+}
+
+function renderAllList() {
+  const q = S.q.trim().toLowerCase();
+  const g = S.group;
+  const items = [];
+  if (g === 'all' || g === 'pattern') buildPatterns().forEach((p) => items.push({ kind: 'pattern', o: p }));
+  if (g === 'all' || g === 'yarn') buildYarns().forEach((y) => items.push({ kind: 'yarn', o: y }));
+  if (g === 'all' || g === 'done' || g === 'stopped') (S.data.projects || []).forEach((p) => {
+    const st = p.status || '';
+    if (g === 'done' && st !== '진행완료') return;
+    if (g === 'stopped' && st !== '중단') return;
+    if (g === 'all' && st !== '진행완료' && st !== '중단') return;
+    items.push({ kind: 'project', o: p });
+  });
+  const filtered = items.filter((it) => {
+    if (!q) return true;
+    const o = it.o;
+    const hay = [o.title, o.name, o.designer, o.company, o.color, o.subYarn, o.origYarn, o.category].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  $$('#segAll button').forEach((b) => b.classList.toggle('on', b.dataset.g === g));
+  const order = { project: 0, pattern: 1, yarn: 2 };
+  filtered.sort((a, b) => order[a.kind] - order[b.kind]);
+  $('#allList').innerHTML = filtered.length ? filtered.map((it) => {
+    if (it.kind === 'pattern') return patternCard(it.o, it.o.owned ? 'owned' : 'wish');
+    if (it.kind === 'yarn') return yarnCard(it.o);
+    return projectMiniCard(it.o);
+  }).join('') : `<div class="empty">찾는 항목이 없어요.</div>`;
+}
+
+/* ============================================================
+   도구 (하단 바) — 실·도안 매칭 / 게이지·사이즈 계산
+   ============================================================ */
+function openTool(kind) {
+  const meta = kind === 'match'
+    ? { title: '실 · 도안 매칭 도구', sub: '보유 실의 굵기·소요량으로 뜰 수 있는 도안과 필요한 볼 수를 찾아요.' }
+    : { title: '게이지 · 사이즈 계산기', sub: '내 스와치 게이지로 그 도안을 뜨면 완성 둘레가 얼마인지 계산해요.' };
+  $('#sheet').innerHTML = `<button class="close" data-closesheet>✕</button>
+    <div class="sheet-head"><h3>${meta.title}</h3><p class="tiny muted" style="margin:2px 0 0">${meta.sub}</p></div>
+    <div id="sheetBody"></div>`;
+  const node = $('#tool-' + kind);
+  if (node) $('#sheetBody').appendChild(node);
+  openSheetEl();
+  if (kind === 'match') { renderMatchShell(); }
+  else { $('#patSel').dataset.sig = ''; renderCalcShell(); }
+}
+
+function parkTools() {
+  ['match', 'calc'].forEach((k) => {
+    const n = $('#tool-' + k);
+    if (n && n.closest('#sheet')) $('#toolHome').appendChild(n);
+  });
+}
+function openSheet(html) {
+  parkTools();
+  $('#sheet').innerHTML = html;
+  openSheetEl();
+}
+function openSheetEl() {
+  $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on');
+}
+function closeSheet() {
+  parkTools();
+  $('#sheet').classList.remove('on'); $('#sheetBg').classList.remove('on');
+  setTimeout(() => { if (!$('#sheet').classList.contains('on')) $('#sheet').innerHTML = ''; }, 260);
+}
+
 /* ---------- 매칭 ---------- */
 function renderMatchShell() {
   const yarns = buildYarns();
   const sel = $('#yarnSel');
+  if (!sel) return;
   if (sel.dataset.count !== String(yarns.length)) {
     const prev = sel.value;
     sel.innerHTML = yarns.map((y, i) => `<option value="${i}">${esc(y.name)}${y.color && !String(y.name).includes(y.color) ? ' · ' + esc(y.color) : ''}</option>`).join('')
@@ -774,12 +1134,14 @@ function renderMatchShell() {
 
 function currentYarn() {
   const yarns = buildYarns();
-  const v = $('#yarnSel').value;
+  const sel = $('#yarnSel');
+  if (!sel) return null;
+  const v = sel.value;
   if (v === 'manual') {
     const mPer100 = num($('#mYarnPer100').value), total = num($('#mTotal').value), g = num($('#gTotal').value), ballG = num($('#ballG').value);
     return {
       name: '직접 입력한 실', mPer100g: mPer100, m: total, g,
-      ballG: ballG || 100, fiber: $('#blend').value.trim(),
+      ballG: ballG || 100, fiber: ($('#blend').value || '').trim(),
       weightClass: weightClass(mPer100),
     };
   }
@@ -831,18 +1193,18 @@ function fitTag(stsDiff) {
 function renderMatchResult() {
   const m = S.match;
   const box = $('#matchResult');
+  if (!box) return;
   if (!m) { box.innerHTML = ''; return; }
   const list = m.rows;
-  const head = `<div class="card" style="background:#FDF3D2;border-color:#F0DFA8">
+  const head = `<div class="card" style="background:#FDF3D2;border-color:#F0DFA8;margin-top:14px">
       <p class="tiny" style="margin:0 0 6px;color:#7A6634"><b>${esc(m.y.name)}</b> · 100g당 ${f1(m.y.mPer100g)}m ${m.y.m ? '· 총 ' + fmt(m.y.m) + 'm' : ''} ${m.y.fiber ? '· ' + esc(m.y.fiber) : ''}</p>
       <p class="tiny" style="margin:0;color:#7A6634">${m.mySts ? `내 게이지 10cm ${m.mySts}코 기준으로 비교했어요.` : '게이지를 안 넣어서 실 굵기와 소요량만 비교했어요.'}</p>
     </div>`;
-  /* 묶음은 ‘실 굵기’로 — 내 손 게이지 차이는 태그로 알려 주고 계산기에서 조정한다 */
   const good = list.filter((r) => r.classGap <= 1);
   const rest = list.filter((r) => r.classGap > 1);
   const item = (r) => {
     const p = r.p;
-    const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
+    const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}`).join(' · ') : '사이즈 정보 없음';
     const best = r.best;
     const unit = m.unitLabel || '볼';
     const one = best || r.smallest;
@@ -856,7 +1218,7 @@ function renderMatchResult() {
     return `<article class="card match">
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
-        <h3>${esc(p.title.split(' (')[0])}</h3>
+        <h3>${esc(String(p.title || '').split(' (')[0])}</h3>
         <p class="sub">${esc(p.designer || '')} · 원작 ${p.gauge.sts}코×${p.gauge.rows}단 @${esc(p.gauge.needle || '—')} · 100g당 ${f1(p.mPer100g)}m</p>
         <div style="margin-top:4px">${fitTag(r.stsDiff)}${r.classGap >= 2 ? '<span class="tag warn">실 굵기 차이 ' + r.classGap + '단계</span>' : ''}</div>
         <p class="tiny" style="margin:7px 0 0;line-height:1.55">${bestLine}</p>
@@ -873,9 +1235,10 @@ function renderMatchResult() {
 function renderCalcShell() {
   const pats = buildPatterns().filter((p) => p.gauge && p.spec && p.sizes.length);
   const sel = $('#patSel');
+  if (!sel) return;
   const sig = pats.map((p) => p.id).join(',');
   if (sel.dataset.sig !== sig) {
-    sel.innerHTML = pats.map((p) => `<option value="${p.id}">${esc(p.title.split(' (')[0])} (${esc(p.designer || '')})</option>`).join('');
+    sel.innerHTML = pats.map((p) => `<option value="${p.id}">${esc(String(p.title || '').split(' (')[0])} (${esc(p.designer || '')})</option>`).join('');
     sel.dataset.sig = sig;
     sel.value = (S.pendingPatternId && pats.some((p) => p.id === S.pendingPatternId)) ? S.pendingPatternId : (pats[0] && pats[0].id);
   } else if (S.pendingPatternId && [...sel.options].some((o) => o.value === S.pendingPatternId)) {
@@ -890,45 +1253,35 @@ function showPatSpec() {
   const sizes = p.sizes.map((s) => `${s.label}:${s.bust ? s.bust + 'cm' : '—'}`).join(' · ');
   $('#patSpec').innerHTML = `원작 게이지 <b>${p.gauge.sts}코 × ${p.gauge.rows}단</b> @${esc(p.gauge.needle || '—')} · 가슴 ${esc(sizes)}${p.spec.ease ? ' · ' + esc(p.spec.ease) : ''}`;
 }
-
 function runCalc() {
   const p = buildPatterns().find((x) => x.id === $('#patSel').value);
   if (!p) { toast('도안을 골라 주세요'); return; }
   const mySts = num($('#cMySts').value), myRows = num($('#cMyRows').value), want = num($('#wantBust').value);
   if (!mySts) { toast('내 스와치 코수를 먼저 넣어 주세요'); return; }
-  /* 내 게이지가 도안보다 촘촘하면(코수가 많으면) 같은 코수로 더 좁게 나온다 */
   const stsDiff = (mySts / p.gauge.sts - 1) * 100;
   const rowsDiff = myRows ? (myRows / p.gauge.rows - 1) * 100 : null;
   const widthRatio = p.gauge.sts / mySts;
-  const sizes = p.sizes.filter((s) => s.bust).map((s) => {
-    const est = s.bust * widthRatio;
-    return { ...s, est };
-  });
+  const sizes = p.sizes.filter((s) => s.bust).map((s) => ({ ...s, est: s.bust * widthRatio }));
   let best = null;
   if (want) best = sizes.slice().sort((a, b) => Math.abs(a.est - want) - Math.abs(b.est - want))[0];
   S.calc = { p, mySts, myRows, want, widthRatio, stsDiff, rowsDiff, sizes, best };
   renderCalcResult();
 }
-
 function needleAdvice(diff) {
   const a = Math.abs(diff);
   if (a <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.' };
   const dir = diff > 0 ? '올리고' : '내리고';
   const what = diff > 0 ? '촘촘해요 — 같은 코수로 뜨면 도안보다 좁게 나와요' : '성겨요 — 같은 코수로 뜨면 도안보다 넓게 나와요';
   if (a > 20) {
-    return {
-      text: `내 편물이 도안보다 ${f1(a)}% ${what}. 20% 넘게 차이 나면 바늘 한두 호로 맞추기 어려워요 — 스와치를 한 번 더 재 보시고, 그래도 같다면 실 굵기가 이 도안과 맞지 않는 거예요(아래 표는 내 게이지로 떴을 때의 예상일 뿐이에요).`,
-    };
+    return { text: `내 편물이 도안보다 ${f1(a)}% ${what}. 20% 넘게 차이 나면 바늘 한두 호로 맞추기 어려워요 — 스와치를 한 번 더 재 보시고, 그래도 같다면 실 굵기가 이 도안과 맞지 않는 거예요(아래 표는 내 게이지로 떴을 때의 예상일 뿐이에요).` };
   }
   const steps = Math.min(4, Math.max(1, Math.round(a / 5)));
-  return {
-    text: `내 편물이 도안보다 ${f1(a)}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.`,
-  };
+  return { text: `내 편물이 도안보다 ${f1(a)}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.` };
 }
-
 function renderCalcResult() {
   const c = S.calc;
   const box = $('#calcResult');
+  if (!box) return;
   if (!c) { box.innerHTML = ''; return; }
   const adv = needleAdvice(c.stsDiff);
   const rowsLine = c.rowsDiff == null ? '' : `<div class="kv"><span>단수 차이</span><span class="v">${c.rowsDiff > 0 ? '+' : ''}${f1(c.rowsDiff)}% ${c.rowsDiff > 3 ? '→ 같은 단수면 세로가 짧아져요' : c.rowsDiff < -3 ? '→ 같은 단수면 세로가 길어져요' : '→ 세로 길이 무난'}</span></div>`;
@@ -948,8 +1301,8 @@ function renderCalcResult() {
       ${outside ? `<p class="tiny" style="margin:8px 0 0;line-height:1.6">원하는 둘레와 ${f1(gap)}cm 차이가 나요. ${c.best.est > c.want ? '가장 작은 사이즈도 원하는 둘레보다 커서,' : '가장 큰 사이즈도 원하는 둘레보다 작아서,'} 이 도안은 코수를 줄이거나(도안 수정) 다른 도안을 고르는 게 맞아요.${c.p.spec && c.p.spec.ease ? ' (' + esc(c.p.spec.ease) + ')' : ''}</p>` : ''}
     </div>` : '';
   box.innerHTML = `
-    <div class="card verdict">
-      <h3>${esc(c.p.title.split(' (')[0])}</h3>
+    <div class="card verdict" style="margin-top:14px">
+      <h3>${esc(String(c.p.title || '').split(' (')[0])}</h3>
       <div class="kv"><span>콧수 차이</span><span class="v">${c.stsDiff > 0 ? '+' : ''}${f1(c.stsDiff)}%</span></div>
       ${rowsLine}
       <div class="kv"><span>내 게이지</span><span class="v">${c.mySts}코${c.myRows ? ' × ' + c.myRows + '단' : ''} / 10cm</span></div>
@@ -959,97 +1312,6 @@ function renderCalcResult() {
       ${bestLine}
       <p class="tiny muted" style="margin:9px 0 0">도안 코수 그대로 뜨면 가로는 코 게이지 비율만큼 커지거나 작아져요(세로는 단 게이지 영향).</p>
     </div>`;
-}
-
-/* ---------- 모아보기 · 작품 상태 필터 ---------- */
-function renderProjectStatusSeg() {
-  const box = $('#segProjectStatus');
-  if (!box) return;
-  box.hidden = S.group !== 'project';
-  if (box.hidden) return;
-  const ps = S.data.projects || [];
-  $$('#segProjectStatus button').forEach((b) => {
-    const st = b.dataset.ps;
-    const n = st === 'all' ? ps.length : ps.filter((p) => (p.status || '') === st).length;
-    b.classList.toggle('on', S.pstatus === st);
-    b.innerHTML = esc(PST_LABEL[st] || '전체') + (n ? `<span class="n">${n}</span>` : '');
-  });
-}
-
-function renderAllList() {
-  const q = S.q.trim().toLowerCase();
-  const g = S.group;
-  renderProjectStatusSeg();
-  const items = [];
-  const pats = buildPatterns();
-  if (g === 'all' || g === 'pattern') pats.forEach((p) => items.push({ kind: 'pattern', o: p }));
-  if (g === 'all' || g === 'yarn') buildYarns().forEach((y) => items.push({ kind: 'yarn', o: y }));
-  if (g === 'all' || g === 'project') (S.data.projects || []).forEach((p) => {
-    if (g === 'project' && S.pstatus !== 'all' && (p.status || '') !== S.pstatus) return;
-    items.push({ kind: 'project', o: p });
-  });
-  const filtered = items.filter((it) => {
-    if (!q) return true;
-    const o = it.o;
-    const hay = [o.title, o.name, o.designer, o.company, o.color, o.subYarn, o.origYarn, o.category].filter(Boolean).join(' ').toLowerCase();
-    return hay.includes(q);
-  });
-  const order = { project: 0, pattern: 1, yarn: 2 };
-  filtered.sort((a, b) => order[a.kind] - order[b.kind]);
-  $('#allList').innerHTML = filtered.length ? filtered.map((it) => {
-    if (it.kind === 'pattern') {
-      const p = it.o;
-      const sizes = p.sizes.filter((s) => s.bust).map((s) => s.label + ' ' + s.bust).join(' / ');
-      return `<article class="card match">
-        ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
-        <div style="flex:1;min-width:0">
-          <div class="badges"><span class="chip grey">${esc(p.category || '도안')}</span><span class="when">${p.owned ? '도안 보유 ✓' : ''}</span></div>
-          <h3 style="margin-top:4px">${esc(p.title)}</h3>
-          <p class="sub">${esc(p.designer || '')}</p>
-          <p class="tiny" style="margin:5px 0 0">${p.gauge ? `${p.gauge.sts}코×${p.gauge.rows}단 @${esc(p.gauge.needle || '—')}` : '게이지 미기재'}${p.mPer100g ? ` · 100g당 ${f1(p.mPer100g)}m` : ''}</p>
-          ${sizes ? `<p class="tiny muted" style="margin:3px 0 0">가슴 ${esc(sizes)}</p>` : ''}
-          ${p.spec && p.spec.yarn ? `<p class="tiny muted" style="margin:3px 0 0">원작 실: ${esc(p.spec.yarn.name)}</p>` : ''}
-          ${memoHtml('pattern', p.id)}
-          <div style="margin-top:6px">
-            <button class="btn sm" data-tocalc="${p.id}">게이지 계산</button>
-            ${p.url ? `<a class="tag" href="${esc(p.url)}" target="_blank" rel="noopener">도안 보기 ↗</a>` : ''}
-          </div>
-        </div>
-      </article>`;
-    }
-    if (it.kind === 'yarn') {
-      const y = it.o;
-      const yarnAmt = [y.m ? `총 ${fmt(y.m)}m` : '', y.mPer100g ? `100g당 ${f1(y.mPer100g)}m` : '', y.g ? `${fmt(y.g)}g` : ''].filter(Boolean);
-      return `<article class="card">
-        <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
-        <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
-        ${[y.color, y.amount].filter(Boolean).length ? `<p class="sub">${esc([y.color, y.amount].filter(Boolean).join(' · '))}</p>` : ''}
-        ${yarnAmt.length ? `<p class="tiny" style="margin:5px 0 0">${yarnAmt.join(' · ')}</p>` : ''}
-        ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
-        ${(y.gaugeText || y.needle) ? `<p class="tiny muted" style="margin:3px 0 0">${(y.gaugeText && (y.measured || []).length) ? '라벨 ' : ''}${esc(y.gaugeText)}${y.gaugeText && y.needle ? ' · ' : ''}${esc(y.needle || '')}</p>` : ''}
-        ${(y.measured || []).length ? `<p class="tiny" style="margin:3px 0 0;color:#2F2419">내 실측 ${y.measured.map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ')}</p>` : ''}
-        ${memoHtml('yarn', y.id)}
-        <div style="margin-top:6px"><button class="btn sm" data-tomatch="${esc(y.name)}">이 실로 도안 찾기</button></div>
-      </article>`;
-    }
-    const p = it.o;
-    const st = stOf(p);
-    return `<article class="card" data-cardproj="${p.id}">
-      <div class="badges"><span class="${st.chip}">${esc(st.label)}</span><span class="when">${p.start ? d2(p.start) + ' 시작' : ''}${p.done ? d2(p.done) + ' 완료' : ''}</span></div>
-      <h3 style="margin-top:4px;font-size:15.5px">${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
-      <p class="sub">${[p.origYarn, p.subYarn].filter(Boolean).join(' → ') || '실 정보 없음'}${p.type ? ' · ' + esc(p.type) : ''}</p>
-      ${doneLine(p)}
-      ${memoHtml('project', p.id)}
-      <div class="row-btns" style="margin-top:7px">
-        <button class="btn sm" data-detail="${p.id}">기록 보기</button>
-        ${p.status === '진행대기' ? `<button class="btn sm" data-start="${p.id}">시작하기</button>` : ''}
-        ${p.status === '진행중' ? `<button class="btn sm" data-pause="${p.id}">잠시 중지</button>` : ''}
-        ${p.status === '중단' ? `<button class="btn sm" data-resume="${p.id}">다시 뜨기</button>` : ''}
-        ${p.status === '진행완료' ? `<button class="btn sm" data-finish="${p.id}">완성 길이·무게 수정</button>` : ''}
-      </div>
-      ${p.url ? `<a class="tag" href="${esc(p.url)}" target="_blank" rel="noopener" style="margin-top:8px">노션에서 보기 ↗</a>` : ''}
-    </article>`;
-  }).join('') : `<div class="empty">찾는 항목이 없어요.</div>`;
 }
 
 /* ============================================================
@@ -1064,39 +1326,109 @@ async function act(fn, okMsg) {
     toast(err.message || '저장하지 못했어요');
   }
 }
-
 function reload() { if (S.demo) { renderAll(); return; } return boot(); }
 
 async function toggleTodo(id, done) {
-  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderStudio(); } toast('예시 화면이라 저장되지 않아요'); return; }
+  if (S.demo) { const t = S.data.todos.find((x) => x.id === id); if (t) { t.done = done; renderTodos(); } toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo/' + id, { method: 'PATCH', body: JSON.stringify({ done }) }); await reload(); }, done ? '완료했어요' : '되돌렸어요');
 }
-
 async function addTodo(title) {
   const t = String(title || '').trim();
   if (!t) return;
-  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
+  if (S.demo) { S.data.todos.unshift({ id: 'demo-t' + Date.now(), title: t, knit: true, done: false, due: todayIso(), category: '기타', source: '직접 추가' }); renderTodos(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/todo', { method: 'POST', body: JSON.stringify({ title: t }) }); await reload(); }, '할 일을 담았어요');
 }
 
+/* ---------- 단계 ---------- */
 async function toggleStep(pid, sid, checked) {
-  if (S.demo) { const s = (S.data.steps[pid] || []).find((x) => x.id === sid); if (s) s.checked = checked; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => { await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'PATCH', body: JSON.stringify({ checked }) }); await reload(); });
+  if (S.demo) {
+    const s = stepsOf(pid).find((x) => x.id === sid); if (s) s.checked = checked;
+    maybeAutoComplete(pid);
+    renderAll();
+    toast('예시 화면이라 저장되지 않아요');
+    return;
+  }
+  await act(async () => {
+    await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'PATCH', body: JSON.stringify({ checked }) });
+    await reload();
+    if (checked) await maybeAutoComplete(pid);
+  });
 }
 
-async function addStep(pid, text) {
-  const t = String(text || '').trim();
-  if (!t) return;
-  if (S.demo) { (S.data.steps[pid] = S.data.steps[pid] || []).push({ id: 'demo-s' + Date.now(), text: t, checked: false }); S.newStepFor = null; renderStudio(); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => { await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) }); S.newStepFor = null; await reload(); }, '단계를 추가했어요');
+/* 마무리 단계까지 전부 체크하면 완료 아카이브로 넘긴다 */
+async function maybeAutoComplete(pid) {
+  const p = findProj(pid);
+  const steps = stepsOf(pid);
+  if (!p || p.status !== '진행중' || !steps.length) return false;
+  if (!steps.every((s) => s.checked)) return false;
+  if (!steps.some((s) => phaseOf(s.text) === 'finish')) return false;
+  if (S.demo) {
+    p.status = '진행완료'; p.done = todayIso();
+    toast('마무리까지 끝나 완료로 옮겼어요');
+    return true;
+  }
+  await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate: todayIso() }) });
+  await reload();
+  toast('마무리까지 끝나 완료 아카이브로 옮겼어요');
+  return true;
+}
+
+async function addSteps(pid, texts) {
+  const list = (texts || []).map((t) => String(t || '').trim()).filter(Boolean);
+  if (!list.length) return;
+  if (S.demo) {
+    (S.data.steps[pid] = S.data.steps[pid] || []);
+    list.forEach((t) => S.data.steps[pid].push({ id: 'demo-s' + Math.random().toString(36).slice(2, 8), text: t, checked: false }));
+    S.newStepFor = null; closeSheet(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return;
+  }
+  await act(async () => {
+    try {
+      await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ steps: list }) });
+    } catch (err) {
+      /* 아직 새 Worker 로 Deploy 하기 전(한 줄만 받는 옛 판)이면 한 줄씩 넣어 본다 */
+      if (list.length === 1) throw err;
+      for (const t of list) await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) });
+    }
+    S.newStepFor = null; closeSheet(); await reload();
+  }, list.length > 1 ? list.length + '개 단계를 넣었어요' : '단계를 추가했어요');
 }
 
 async function delStep(pid, sid) {
-  if (S.demo) { S.data.steps[pid] = (S.data.steps[pid] || []).filter((s) => s.id !== sid); renderStudio(); return; }
+  if (S.demo) { S.data.steps[pid] = stepsOf(pid).filter((s) => s.id !== sid); renderAll(); return; }
   await act(async () => { await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'DELETE' }); await reload(); });
 }
 
-/* ---------- 💬 코멘트 (작품·도안·실) ---------- */
+/* ---------- 템플릿 시트 ---------- */
+function sheetTemplates(pid) {
+  const p = findProj(pid);
+  if (!p) return;
+  const toy = isToy(p);
+  const items = [];
+  TPL.prep.forEach((t) => items.push({ sec: 'prep', text: t }));
+  (toy ? TPL.toy.knit : TPL.garment.knit).forEach((t) => items.push({ sec: 'knit', text: t }));
+  if (!toy && isCardigan(p)) items.push({ sec: 'knit', text: '여밈단 뜨고 단추 달기' });
+  (toy ? TPL.toy.finish : TPL.garment.finish).forEach((t) => items.push({ sec: 'finish', text: t }));
+  S.tplItems = items;
+  const exist = new Set(stepsOf(pid).map((s) => String(s.text || '').trim()));
+  const secs = [
+    { key: 'prep', label: '준비' },
+    { key: 'knit', label: '뜨는 중' },
+    { key: 'finish', label: '마무리' },
+  ];
+  const html = secs.map((sec) => {
+    const rows = items.map((it, i) => ({ ...it, i })).filter((it) => it.sec === sec.key);
+    if (!rows.length) return '';
+    return `<div class="tpl-sec"><span>${sec.label}</span><button data-tplall="${pid}:${sec.key}">이 묶음 전부 넣기</button></div>`
+      + rows.map((it) => `<div class="pick"><span>${esc(it.text)}${exist.has(it.text) ? ' <span class="tiny muted">이미 있음</span>' : ''}</span>
+        <button class="btn ${exist.has(it.text) ? 'ghost' : ''}" data-tpladd="${pid}:${it.i}">넣기</button></div>`).join('');
+  }).join('');
+  openSheet(`<button class="close" data-closesheet>✕</button>
+    <h3>+ 템플릿 넣기</h3>
+    <p class="tiny muted" style="margin:2px 0 6px">${esc(p.title)} · ${toy ? '인형·소품' : '의류·가디건'} 기준 단계예요. 필요한 것만 넣고 문장은 나중에 고쳐도 돼요.</p>
+    ${html}`);
+}
+
+/* ---------- 💬 코멘트 ---------- */
 const MEMO_LABEL = { project: '작품 코멘트', pattern: '도안 코멘트', yarn: '실 사용 후기' };
 const MEMO_TARGET = { project: '노션 「기타」 칸', pattern: '노션 도안 페이지 본문', yarn: '노션 「사용 후기」 칸' };
 
@@ -1107,7 +1439,7 @@ function sheetMemo(kind, id) {
   openSheet(`
     <button class="close" data-closesheet>✕</button>
     <h3>${MEMO_LABEL[kind] || '코멘트'}</h3>
-    <p class="tiny muted" style="margin:-6px 0 12px">${esc(name || '')} · ${MEMO_TARGET[kind] || '노션'}에 저장돼요.</p>
+    <p class="tiny muted" style="margin:-2px 0 12px">${esc(name || '')} · ${MEMO_TARGET[kind] || '노션'}에 저장돼요.</p>
     <div class="field"><textarea id="memoInput" rows="5" maxlength="900" placeholder="예: 소매가 좁아서 한 사이즈 업 · 실은 더캐시울 2콘"></textarea></div>
     <div class="row-btns">
       <button class="btn ghost" data-closesheet>닫기</button>
@@ -1116,7 +1448,6 @@ function sheetMemo(kind, id) {
   const ta = $('#memoInput');
   if (ta) { ta.value = memoOf(kind, id) || ''; setTimeout(() => ta.focus(), 60); }
 }
-
 async function saveMemo(kind, id) {
   const ta = $('#memoInput');
   if (!ta) return;
@@ -1138,7 +1469,7 @@ async function saveMemo(kind, id) {
   }, text ? '코멘트를 저장했어요' : '코멘트를 지웠어요');
 }
 
-/* ---------- 🧶 완성 기록 (사용 길이·무게·코멘트·사진) ---------- */
+/* ---------- 🧶 완성 기록 ---------- */
 function sheetFinish(id, mode) {
   const p = findProj(id);
   if (!p) return;
@@ -1147,7 +1478,7 @@ function sheetFinish(id, mode) {
   openSheet(`
     <button class="close" data-closesheet>✕</button>
     <h3>${finishing ? '완성 기록' : '완성 길이 · 무게'}</h3>
-    <p class="tiny muted" style="margin:-6px 0 12px">${esc(p.title)}${finishing ? ' · 완료로 옮기면서 함께 기록해요' : ''} — 노션 「완성 무게」 칸에 무게·길이로 저장돼요.</p>
+    <p class="tiny muted" style="margin:-2px 0 12px">${esc(p.title)}${finishing ? ' · 완료로 옮기면서 함께 기록해요' : ''} — 노션 「완성 무게」 칸에 무게·길이로 저장돼요.</p>
     <div class="grid2">
       <div class="field"><label>사용 길이</label><div class="unit"><input id="finM" inputmode="decimal" value="${p.usedM != null ? p.usedM : ''}" placeholder="예: 1150"><em>m</em></div></div>
       <div class="field"><label>사용 무게</label><div class="unit"><input id="finG" inputmode="decimal" value="${p.usedG != null ? p.usedG : ''}" placeholder="예: 322"><em>g</em></div></div>
@@ -1161,7 +1492,6 @@ function sheetFinish(id, mode) {
     <button class="btn dark" style="width:100%;padding:13px" data-dofinish="${id}:${finishing ? 'done' : 'edit'}">${finishing ? '완료로 옮기기' : '저장'}</button>
   `);
 }
-
 async function saveFinish(id, mode) {
   const p = findProj(id);
   if (!p) return;
@@ -1186,39 +1516,49 @@ async function saveFinish(id, mode) {
 }
 
 async function startProject(pid) {
-  const p = (S.data.projects || []).find((x) => x.id === pid);
+  const p = findProj(pid);
   if (!p) return;
   if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요');
+  await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요 · 작업실로 옮겼어요');
 }
-
-/* 중지(노션 `중단`) ↔ 뜨기(노션 `진행중`) — Worker 가 이 두 이름을 그대로 받는다 */
 async function setProjectStatus(pid, status, okMsg) {
-  const p = (S.data.projects || []).find((x) => x.id === pid);
+  const p = findProj(pid);
   if (!p) return;
   if (S.demo) { p.status = status; renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
   await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status }) }); await reload(); }, okMsg);
 }
-
-/* ---------- 📄 작품 기록 보기 (모아보기 카드 → 상세 시트) ----------
-   bootstrap 이 주는 프로젝트 속성 + 앱이 가진 도안 스펙(data/patterns.json)으로 보여 준다.
-   사진·단계는 bootstrap이 `진행중` 작품만 읽어 오므로, 없으면 노션 페이지로 안내한다. */
-function openProjectDetail(id) {
-  const p = findProj(id);
+async function setPatternOwned(pid, owned) {
+  const p = findPat(pid);
   if (!p) return;
-  const st = stOf(p);
+  if (S.demo) { p.owned = !!owned; renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
+  await act(async () => {
+    const r = await api('/knitting/pattern/' + pid, { method: 'PATCH', body: JSON.stringify({ owned: !!owned }) });
+    await reload();
+    if (r && r.owned === undefined) toast('Worker 를 새 코드로 Deploy 하면 여기서 바로 바뀌어요');
+  }, owned ? '보유 도안으로 옮겼어요' : '위시로 되돌렸어요');
+}
+
+/* ---------- 📄 작품 상세 (사진 · 치수 도식) ---------- */
+function photoGrid(photos, single) {
+  if (!photos.length) return '';
+  return `<div class="photo-grid ${single ? 'single' : ''}">${photos.map((ph) => `
+    <figure class="${ph.kind === 'size' ? 'doc' : ''}">
+      <img src="${esc(ph.url)}" alt="${esc(ph.caption || '작품 사진')}" data-lightbox="${esc(ph.url)}" loading="lazy">
+      ${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}
+    </figure>`).join('')}</div>`;
+}
+
+function detailRows(p) {
   const pat = findPatternFor(p.title);
   const gauge = pat && pat.gauge ? pat.gauge : null;
-  const steps = (S.data.steps && S.data.steps[id]) || [];
-  const photos = (S.data.photos && S.data.photos[id]) || [];
-  const row = (k, v) => (v == null || String(v).trim() === '')
+  const row = (k, v) => (v == null || String(v).trim() === '' || v === '-')
     ? '' : `<div class="kv"><span>${esc(k)}</span><span class="v">${esc(String(v))}</span></div>`;
   const used = p.usedText || [p.usedG ? fmt(p.usedG) + 'g' : '', p.usedM ? fmt(p.usedM) + 'm' : ''].filter(Boolean).join(' / ');
-  const rows = [
+  return [
     row('디자이너', p.artist),
     row('도안 사이즈', p.designSize),
     row('종류', p.type),
-    row('선택 사이즈', p.size && p.size !== '-' ? p.size : ''),
+    row('선택 사이즈', p.size),
     row('시작일', p.start),
     row('완료일', p.done),
     row('완성 사이즈', p.doneSize),
@@ -1230,6 +1570,13 @@ function openProjectDetail(id) {
     row('대체실 무게/길이', p.subAmount),
     row('사용 무게/길이', used),
   ].join('');
+}
+
+function openProjectDetail(id) {
+  const p = findProj(id);
+  if (!p) return;
+  const st = stOf(p);
+  const steps = stepsOf(id);
   openSheet(`
     <button class="close" data-closesheet>✕</button>
     <div class="badges" style="margin-bottom:6px">
@@ -1237,25 +1584,58 @@ function openProjectDetail(id) {
       <span class="when">${esc(p.type || '작품')}</span>
     </div>
     <h3>${esc(p.title)}${p.size && p.size !== '-' ? ` <small style="font-family:inherit;font-size:13px;font-weight:400;color:#7C6A55">· ${esc(p.size)}</small>` : ''}</h3>
-    <div style="margin-top:8px">
-      ${rows || '<p class="tiny muted" style="margin:6px 0">노션에 적힌 상세 정보가 아직 없어요.</p>'}
-    </div>
+    <div style="margin-top:8px">${detailRows(p) || '<p class="tiny muted" style="margin:6px 0">노션에 적힌 상세 정보가 아직 없어요.</p>'}</div>
     ${p.note ? `<div class="memo"><div class="memo-h"><span>💬 코멘트</span></div><p class="memo-t">${esc(p.note)}</p></div>` : ''}
     ${steps.length ? `<div class="steps" style="margin-top:10px">
-      <div class="steps-h"><span>단계</span><span>${steps.filter((s) => s.checked).length}/${steps.length}</span></div>
+      <div class="steps-h"><span>단계</span><span>${checkedCount(steps)}/${steps.length}</span></div>
       ${steps.map((s) => `<div class="step ${s.checked ? 'done' : ''}"><span class="box">${s.checked ? '✓' : ''}</span><span class="txt">${esc(s.text)}</span></div>`).join('')}
     </div>` : ''}
-    ${photos.length
-      ? `<div class="gallery">${photos.map((ph) => `<img src="${esc(ph && ph.url ? ph.url : ph)}" alt="">`).join('')}</div>`
-      : `<p class="tiny muted" style="margin:10px 0 0">${p.status === '진행중' ? '올린 사진이 아직 없어요.' : '사진은 노션 작품 페이지에서 볼 수 있어요.'}</p>`}
+    <div id="detailPhotos"><p class="tiny muted" style="margin:12px 0 0">사진 불러오는 중…</p></div>
     <div class="row-btns" style="margin-top:13px">
-      <button class="btn" data-detail-act="finish:${id}">완성 길이·무게 수정</button>
-      <button class="btn" data-detail-act="memo:${id}">코멘트 수정</button>
+      <button class="btn" data-finishquick="${id}">치수·무게 입력</button>
+      <button class="btn" data-memo="project:${id}">코멘트 수정</button>
     </div>
     <div class="row-btns">
-      <button class="btn ghost" data-detail-act="photo:${id}">사진 추가</button>
+      <button class="btn ghost" data-photo="${id}">사진 추가</button>
       ${p.url ? `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-align:center;display:block;padding:10px 6px">노션에서 보기 ↗</a>` : ''}
     </div>`);
+  loadDetailPhotos(id);
+}
+
+/* 완료작 포함 모든 작품의 본문 사진(실제 작품 사진·치수 도식)을 Worker 에서 가져온다 */
+async function loadDetailPhotos(id) {
+  const box = $('#detailPhotos');
+  if (!box) return;
+  let photos = [];
+  if (S.demo) {
+    photos = ((S.data.photos && S.data.photos[id]) || []).map((u, i) => ({ url: u, caption: i % 2 ? '치수 도식' : '완성 사진', kind: i % 2 ? 'size' : 'photo' }));
+    renderPhotos(box, photos, '예시 화면이라 실제 사진은 노션에서 볼 수 있어요.');
+    return;
+  }
+  try {
+    let d = S.detailCache[id];
+    if (!d) { d = await api('/knitting/project/' + id + '/detail'); S.detailCache[id] = d; }
+    photos = (d.photos || []).map((ph) => ({
+      url: ph.url,
+      caption: ph.caption || '',
+      kind: /치수|도식|사이즈|measure|scheme/i.test(String(ph.caption || '')) ? 'size' : 'photo',
+    }));
+    if (!photos.length) photos = ((S.data.photos && S.data.photos[id]) || []).map((u) => ({ url: u, caption: '', kind: 'photo' }));
+    renderPhotos(box, photos, '노션 이 작품 페이지 본문에 사진이 아직 없어요.');
+  } catch (err) {
+    const fallback = ((S.data.photos && S.data.photos[id]) || []).map((u) => ({ url: u, caption: '', kind: 'photo' }));
+    if (fallback.length) { renderPhotos(box, fallback, ''); return; }
+    if ($('#detailPhotos')) $('#detailPhotos').innerHTML = `<p class="tiny muted" style="margin:12px 0 0">${esc(err && err.message ? err.message : '사진을 불러오지 못했어요')}</p>`;
+  }
+}
+function renderPhotos(box, photos, emptyMsg) {
+  if (!box) return;
+  if (!photos.length) { box.innerHTML = `<p class="tiny muted" style="margin:12px 0 0">${esc(emptyMsg || '사진이 없어요.')}</p>`; return; }
+  const size = photos.filter((p) => p.kind === 'size');
+  const real = photos.filter((p) => p.kind !== 'size');
+  box.innerHTML =
+    (real.length ? `<div class="steps-h" style="margin-top:12px;font-size:12px;color:#8A7449;font-weight:700">작품 사진 <span>${real.length}</span></div>${photoGrid(real)}` : '')
+    + (size.length ? `<div class="steps-h" style="margin-top:12px;font-size:12px;color:#8A7449;font-weight:700">치수 도식 <span>${size.length}</span></div>${photoGrid(size, true)}` : '');
 }
 
 /* ---------- 사진 ---------- */
@@ -1279,7 +1659,6 @@ function shrinkImage(file, maxSide = 960, quality = 0.68) {
     img.src = url;
   });
 }
-
 async function uploadPhoto(pid, file) {
   toast('사진을 줄이는 중…');
   const data = await shrinkImage(file);
@@ -1287,27 +1666,22 @@ async function uploadPhoto(pid, file) {
   if (S.demo) { toast('예시 화면에서는 저장되지 않아요'); return; }
   await act(async () => {
     const r = await api(`/knitting/project/${pid}/photo`, { method: 'POST', body: JSON.stringify({ data, caption: '' }) });
-    if (r.url) { (S.data.photos[pid] = S.data.photos[pid] || []).push(r.url); renderStudio(); }
+    if (r.url) { (S.data.photos[pid] = S.data.photos[pid] || []).push(r.url); }
+    S.detailCache[pid] = null;
     await reload();
   }, '사진을 노션에 올렸어요');
 }
 
 /* ---------- 새 기록 시트 ---------- */
-function openSheet(html) {
-  $('#sheet').innerHTML = html;
-  $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on');
-}
-function closeSheet() { $('#sheet').classList.remove('on'); $('#sheetBg').classList.remove('on'); }
-
 function sheetNew() {
-  const pend = (S.data.projects || []).filter((p) => p.status === '진행대기' || !p.status);
+  const pend = (S.data.projects || []).filter((p) => bucketOf(p) === 'prep');
   openSheet(`
     <button class="close" data-closesheet>✕</button>
     <h3>새 기록</h3>
     <div class="field"><label>뜨개 할 일</label>
       <div class="inline-add" style="margin:0"><input id="sheetTodo" placeholder="예: 섀넌 스웨터 스와치 뜨기" maxlength="120"><button data-savetodo>담기</button></div>
     </div>
-    ${pend.length ? `<p class="tiny" style="margin:14px 0 4px;color:#8A7449;font-weight:600">진행대기 작품 시작하기</p>` : ''}
+    ${pend.length ? `<p class="tiny" style="margin:14px 0 4px;color:#8A7449;font-weight:600">시작 전 작품 바로 시작하기</p>` : ''}
     ${pend.slice(0, 8).map((p) => `<div class="pick"><span>${esc(p.title)}</span><button class="btn" data-sheetstart="${p.id}">시작</button></div>`).join('')}
     <p class="tiny muted" style="margin-top:14px">사진은 작업실 카드의 <b>사진 추가</b> 버튼에서 올릴 수 있어요.</p>
   `);
@@ -1319,81 +1693,100 @@ function sheetNew() {
 function switchTab(tab) {
   S.tab = tab;
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  ['studio', 'match', 'calc', 'all'].forEach((t) => { $('#panel-' + t).hidden = t !== tab; });
+  ['studio', 'yarn', 'pattern', 'wish', 'all'].forEach((t) => { const el = $('#panel-' + t); if (el) el.hidden = t !== tab; });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.addEventListener('click', async (ev) => {
-  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-finish],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-pause],[data-resume],[data-detail],[data-detail-act],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g],[data-ps]');
+  const lb = ev.target.closest('[data-lightbox]');
+  if (lb) { $('#lightboxImg').src = lb.dataset.lightbox; $('#lightbox').classList.add('on'); return; }
+  if (ev.target.id === 'lightbox' || ev.target.id === 'lightboxImg') { $('#lightbox').classList.remove('on'); return; }
+
+  const el = ev.target.closest('[data-tab],[data-tool],[data-photo],[data-gauge],[data-finish],[data-finishquick],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-pause],[data-resume],[data-detail],[data-detail-act],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g],[data-tpl],[data-tpladd],[data-tplall],[data-owned]');
   if (!el) {
     /* 작품 카드의 빈 곳을 눌러도 기록 보기가 열린다 (버튼·링크·입력칸은 각자 처리) */
     const card = ev.target.closest('[data-cardproj]');
-    if (card && !ev.target.closest('a,input,textarea,select')) return openProjectDetail(card.dataset.cardproj);
+    if (card && !ev.target.closest('a,input,textarea,select,button')) return openProjectDetail(card.dataset.cardproj);
     return;
   }
 
   if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
-  if (el.dataset.quick) {
-    const q = el.dataset.quick;
-    if (q === 'todo') { switchTab('studio'); addTodoInline(); return; }
-    switchTab(q);
+  if (el.dataset.tool) { openTool(el.dataset.tool); return; }
+  if (el.dataset.g) { S.group = el.dataset.g; renderAllList(); return; }
+  if (el.dataset.photo) { S.finTarget = false; S.photoBackTo = el.closest('#sheet') ? el.dataset.photo : null; $('#photoInput').dataset.pid = el.dataset.photo; return $('#photoInput').click(); }
+  if (el.dataset.gauge) {
+    const p = findProj(el.dataset.gauge);
+    const pat = p && findPatternFor(p.title);
+    S.pendingPatternId = pat ? pat.id : null;
+    openTool('calc');
+    $('#patSel').dataset.sig = ''; renderCalcShell();
     return;
   }
-  if (el.dataset.g) {
-    S.group = el.dataset.g;
-    $$('#segAll button').forEach((b) => b.classList.toggle('on', b.dataset.g === S.group));
-    renderAllList(); return;
-  }
-  if (el.dataset.ps) {
-    S.pstatus = el.dataset.ps;
-    renderAllList(); return;
-  }
-  if (el.dataset.photo) { S.finTarget = false; $('#photoInput').dataset.pid = el.dataset.photo; return $('#photoInput').click(); }
-  if (el.dataset.gauge) {
-    const p = (S.data.projects || []).find((x) => x.id === el.dataset.gauge);
-    const pat = p && findPatternFor(p.title);
-    if (pat) { S.pendingPatternId = pat.id; renderCalcShell(); } else { S.pendingPatternId = null; }
-    switchTab('calc'); return;
-  }
-  if (el.dataset.done) return sheetFinish(el.dataset.done, 'done');
-  if (el.dataset.finish) return sheetFinish(el.dataset.finish, 'edit');
+  if (el.dataset.finish) return sheetFinish(el.dataset.finish, el.innerText.includes('수정') ? 'edit' : 'done');
+  if (el.dataset.finishquick) return sheetFinish(el.dataset.finishquick, 'edit');
   if (el.dataset.memo) { const [k, id] = el.dataset.memo.split(':'); return sheetMemo(k, id); }
   if (el.dataset.savememo) { const [k, id] = el.dataset.savememo.split(':'); return saveMemo(k, id); }
   if (el.dataset.dofinish) { const [id, mode] = el.dataset.dofinish.split(':'); return saveFinish(id, mode); }
   if (el.dataset.finphoto) { S.finTarget = true; $('#photoInput').click(); return; }
-  if (el.dataset.start) return startProject(el.dataset.start);
-  if (el.dataset.pause) return setProjectStatus(el.dataset.pause, '중단', '잠시 중지했어요 · 모아보기에서 다시 뜰 수 있어요');
+  if (el.dataset.start) { await startProject(el.dataset.start); closeSheet(); return; }
+  if (el.dataset.pause) return setProjectStatus(el.dataset.pause, '중단', '잠시 중지했어요 · 전체 탭에서 다시 뜰 수 있어요');
   if (el.dataset.resume) return setProjectStatus(el.dataset.resume, '진행중', '다시 뜨기 시작했어요');
   if (el.dataset.detail) return openProjectDetail(el.dataset.detail);
+  if (el.dataset.owned) { const [id, v] = el.dataset.owned.split(':'); return setPatternOwned(id, v === '1'); }
   if (el.dataset.detailAct) {
     const [what, pid] = el.dataset.detailAct.split(':');
     if (what === 'finish') return sheetFinish(pid, 'edit');
     if (what === 'memo') return sheetMemo('project', pid);
-    if (what === 'photo') {
-      S.photoBackTo = pid;
-      $('#photoInput').dataset.pid = pid;
-      return $('#photoInput').click();
-    }
     return;
   }
-  if (el.dataset.addstep) { S.newStepFor = el.dataset.addstep; renderStudio(); setTimeout(() => { const i = $('#newStepInput'); i && i.focus(); }, 30); return; }
+  if (el.dataset.tpl) { sheetTemplates(el.dataset.tpl); return; }
+  if (el.dataset.tpladd) {
+    const [pid, idx] = el.dataset.tpladd.split(':');
+    const it = S.tplItems[Number(idx)];
+    if (it) await addSteps(pid, [it.text]);
+    return;
+  }
+  if (el.dataset.tplall) {
+    const [pid, sec] = el.dataset.tplall.split(':');
+    const exist = new Set(stepsOf(pid).map((s) => String(s.text || '').trim()));
+    const list = S.tplItems.filter((it) => it.sec === sec).map((it) => it.text).filter((t) => !exist.has(t));
+    if (!list.length) { toast('이미 다 들어 있어요'); return; }
+    await addSteps(pid, list);
+    return;
+  }
+  if (el.dataset.addstep) {
+    S.newStepFor = el.dataset.addstep;
+    renderStudio();
+    setTimeout(() => { const i = $('#newStepInput'); if (i) { i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 40);
+    return;
+  }
   if (el.dataset.delstep) { if (confirm('이 단계를 지울까요?')) return delStep(el.dataset.pid, el.dataset.delstep); return; }
   if (el.dataset.step) {
     const pid = el.dataset.pid, sid = el.dataset.step;
-    const cur = ((S.data.steps || {})[pid] || []).find((s) => s.id === sid);
+    const cur = stepsOf(pid).find((s) => s.id === sid);
     return toggleStep(pid, sid, !(cur && cur.checked));
   }
-  if (el.dataset.savestep) { const v = $('#newStepInput') ? $('#newStepInput').value : ''; return addStep(el.dataset.savestep, v); }
+  if (el.dataset.savestep) { const v = $('#newStepInput') ? $('#newStepInput').value : ''; return addSteps(el.dataset.savestep, [v]); }
   if (el.dataset.todo) { const id = el.dataset.todo; const t = (S.data.todos || []).find((x) => x.id === id); return toggleTodo(id, !(t && t.done)); }
   if (el.dataset.tocalc) {
     S.pendingPatternId = el.dataset.tocalc;
-    const sel = $('#patSel'); sel.dataset.sig = '';
-    renderCalcShell(); switchTab('calc'); return;
+    openTool('calc');
+    $('#patSel').dataset.sig = '';
+    renderCalcShell();
+    return;
   }
   if (el.dataset.tomatch) {
-    switchTab('match');
-    const sel = $('#yarnSel'); const idx = buildYarns().findIndex((y) => y.name === el.dataset.tomatch);
-    if (idx >= 0) sel.value = String(idx);
+    openTool('match');
+    const yarns = buildYarns();
+    const idx = yarns.findIndex((y) => y.name === el.dataset.tomatch);
+    const sel = $('#yarnSel');
+    if (idx >= 0 && sel) {
+      sel.value = String(idx);
+      $('#manualYarn').hidden = true;
+      const y = yarns[idx];
+      if (y && y.mPer100g) computeMatch();
+      else toast('이 실은 100g당 m가 없어서 직접 입력이 필요해요');
+    }
     return;
   }
   if (el.hasAttribute('data-closesheet')) return closeSheet();
@@ -1428,7 +1821,7 @@ $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-
 
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Enter') return;
-  if (ev.target.id === 'newStepInput' && S.newStepFor) { ev.preventDefault(); addStep(S.newStepFor, ev.target.value); }
+  if (ev.target.id === 'newStepInput' && S.newStepFor) { ev.preventDefault(); addSteps(S.newStepFor, [ev.target.value]); }
   else if (ev.target.id === 'sheetTodo') { ev.preventDefault(); const v = ev.target.value; addTodo(v).then(closeSheet); }
 });
 
@@ -1482,7 +1875,6 @@ async function tryGate() {
   } else if (location.search.includes('demo=1')) {
     loadDemo('예시 데이터로 보고 있어요.');
   } else {
-    // 키 없이 한 번 시도 — Worker 가 없으면 예시로, 있으면 키 화면으로
     S.key = '';
     try {
       const d = await api('/knitting/bootstrap');
@@ -1509,15 +1901,17 @@ function demoData() {
       { id: 'p2', title: '샘플 조끼', status: '진행중', type: '대바늘(의류)', size: '', start: '2026-11-02', subYarn: '샘플 실 07', subNeedle: '4.0mm', note: '', url: '' },
       { id: 'p3', title: '샘플 스웨터', status: '진행대기', type: '대바늘(의류)', size: '', subYarn: '', note: '도안 구매 전', url: '' },
       { id: 'p4', title: '샘플 카디건', status: '진행완료', type: '대바늘(의류)', size: 'S', start: '2026-09-02', done: '2026-10-11', subYarn: '샘플 실 A', subNeedle: '4.0mm', note: '세탁 후 살짝 늘어남', usedG: 322, usedM: 1150, doneSize: '가슴 96cm', url: '' },
+      { id: 'p5', title: '샘플 비니', status: '중단', type: '대바늘(소품)', size: '', start: '2026-08-01', note: '실이 모자라 멈춤', url: '' },
     ],
     patterns: [
-      { id: 'd1', title: 'Lana Vest', designer: 'Irene Lin', category: '조끼', url: 'https://www.ravelry.com/patterns/library/lana-vest-2', thumb: 'https://images4-g.ravelrycache.com/uploads/irenelin1125/761363944/IMG_4520_small2.JPG', weightText: 'Aran', owned: false },
+      { id: 'd1', title: 'Lana Vest', designer: 'Irene Lin', category: '조끼', url: 'https://www.ravelry.com/patterns/library/lana-vest-2', thumb: 'https://images4-g.ravelrycache.com/uploads/irenelin1125/761363944/IMG_4520_small2.JPG', weightText: 'Aran', owned: true },
       { id: 'd2', title: 'Cocoon Chokki (코쿤 조끼)', designer: 'Noriko Ichikawa', category: '조끼', url: 'https://www.ravelry.com/patterns/library/cocoon-chokki', thumb: 'https://images4-f.ravelrycache.com/uploads/norikoichikawa/919647746/2023-04-09_11.11_small2.jpg', weightText: 'DK (일본 並太)', owned: false, comment: '여름에 입기 좋아 보임 · 도안집에서 봤음' },
       { id: 'd3', title: 'Melody Cardigan', designer: 'Anna Krzyżak', category: '가디건', url: 'https://www.ravelry.com/patterns/library/melody-cardigan', thumb: 'https://images4-f.ravelrycache.com/uploads/violistknits/870192592/DSC05391_Original_small2.jpg', weightText: 'Lace 2겹', owned: false },
+      { id: 'd4', title: '샘플 도안', designer: '예시', category: '스웨터', url: '', thumb: '', weightText: 'DK', owned: true },
     ],
     yarns: [
       { id: 'y1', name: '샘플 실 A (04)', company: '예시 상회', color: '04', amount: '2콘 (총 520g / 1,600m)', lengthWeight: '콘당 260g / 약 800m', note: '' },
-      { id: 'y2', name: '샘플 실 B', company: '예시 상회', color: '08', amount: '2볼', lengthWeight: '', note: '', review: '뜨는 감은 좋은데 보풀이 조금 생겨요' },
+      { id: 'y2', name: '샘플 실 B', company: '예시 상회', color: '08', amount: '2볼', lengthWeight: '1볼 100g / 300m', note: '', review: '뜨는 감은 좋은데 보풀이 조금 생겨요' },
     ],
     todos: [
       { id: 't1', title: '샘플 스와치 뜨기 (4.0mm)', knit: true, done: false, due: t, category: '기타', source: '직접 추가' },
@@ -1525,12 +1919,32 @@ function demoData() {
     ],
     steps: {
       p1: [
-        { id: 's1', text: '몸통 45단까지 뜨고 고무단 들어가기', checked: false },
-        { id: 's2', text: '소매 코 분리 전 총장 길이 재보기', checked: false },
+        { id: 's1', text: '스와치 떠서 10cm 게이지 재기', checked: true },
+        { id: 's2', text: '몸통 뜨기 (밑단부터)', checked: true },
+        { id: 's3', text: '소매 분리하고 소매 뜨기', checked: false },
+        { id: 's4', text: '목둘레 코 줍고 마무리하기', checked: false },
+        { id: 's5', text: '세탁·블로킹하기', checked: false },
+        { id: 's6', text: '세탁 후 치수·무게 재기', checked: false },
       ],
-      p2: [{ id: 's3', text: '귀 부분 코 줄이기', checked: false }],
+      p2: [
+        { id: 's7', text: '몸통 뜨기 (밑단부터)', checked: true },
+        { id: 's8', text: '고무단·밑단 정리하기', checked: true },
+        { id: 's9', text: '실 끝 정리하기', checked: true },
+        { id: 's10', text: '세탁·블로킹하기', checked: false },
+        { id: 's11', text: '세탁 후 치수·무게 재기', checked: false },
+        { id: 's12', text: '입어보고 착용감 평가하기', checked: false },
+      ],
+      p3: [
+        { id: 's13', text: '스와치 떠서 10cm 게이지 재기', checked: false },
+        { id: 's14', text: '도안 사이즈·여유 결정하기', checked: false },
+      ],
     },
-    photos: {},
+    photos: {
+      p4: [
+        'https://images4-g.ravelrycache.com/uploads/irenelin1125/761363944/IMG_4520_small2.JPG',
+        'https://images4-f.ravelrycache.com/uploads/norikoichikawa/919647746/2023-04-09_11.11_small2.jpg',
+      ],
+    },
   };
 }
 </script>
