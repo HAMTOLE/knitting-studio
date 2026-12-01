@@ -435,8 +435,8 @@ const YARN_SPECS = [
   { like: /패션아란/, g: 400, m: 800, needle: '5mm', gauge: '18코×25단', fiber: '울' },
   { like: /브러쉬드 알파카/, g: 50, m: 100, needle: '5mm', gauge: '14.5코×21단', fiber: '알파카' },
   { like: /아크린넨/, g: 50, m: 110, needle: '3.5~4mm', gauge: '', fiber: '아크릴·린넨' },
-  /* 쿠키(그린쿠키 2합)는 볼 무게·길이를 확인하지 못해 비워 둔다 — 노션 「실 굵기」의 내 실측만 쓴다 */
-  { like: /큐키|쿠키/, g: null, m: null, needle: '4.0~5.0mm', gauge: '', fiber: '' },
+  /* 쿠키(그린쿠키 2합): 공식 1합 100g / 425m — 2합(합사) 기준 100g당 212.5m를 노션에 적어 두었다 */
+  { like: /큐키|쿠키/, g: null, m: null, needle: '4.0~5.0mm', gauge: '', fiber: 'Super fine Wool 65%·Nep 5%·Cash Nylon 30%' },
 ];
 
 /* ---------- 유틸 ---------- */
@@ -510,6 +510,8 @@ function parseYarnAmounts(y) {
   const amtText = String(y.amount || '');
   const text = [lenText, amtText].filter(Boolean).join(' / ');
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
+  /* "100g당 212.5m"처럼 100g 기준 길이를 직접 적어 둔 값 (합사·2합 기준 등) */
+  const per100g = parsePer100g(lenText) || parsePer100g(y.weightText);
 
   /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m", "1볼 100g / 230m") */
   const ug = lenText.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,8}([\d,]+(?:\.\d+)?)\s*g/i);
@@ -535,7 +537,7 @@ function parseYarnAmounts(y) {
   if (!g && m && unitG && unitM) g = Math.round((m / unitM) * unitG);
 
   const unitLabel = /콘/.test(lenText + amtText + (y.name || '')) ? '콘' : '볼';
-  return { g, m, spec, unitG, unitM, unitLabel };
+  return { g, m, spec, unitG, unitM, unitLabel, per100g };
 }
 
 function buildYarns() {
@@ -545,16 +547,17 @@ function buildYarns() {
     const labelGauge = (a.spec ? a.spec.gauge : (y.weightText || '')) || '';
     /* 라벨 게이지가 없으면 노션에 적어 둔 내 실측 콧수로 굵기를 가늠한다 */
     const stsNum = parseSts(labelGauge) || (measured[0] ? Number(measured[0].sts) : null);
+    const mPer100g = a.per100g || (a.m && a.g ? (a.m / a.g) * 100 : (a.spec && a.spec.m && a.spec.g ? (a.spec.m / a.spec.g) * 100 : null));
     return {
       ...y,
       g: a.g, m: a.m,
-      mPer100g: a.m && a.g ? (a.m / a.g) * 100 : (a.spec && a.spec.m && a.spec.g ? (a.spec.m / a.spec.g) * 100 : null),
+      mPer100g,
       unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
       measured,
       needle: a.spec ? a.spec.needle : '',
-      weightClass: weightClass(a.m && a.g ? (a.m / a.g) * 100 : null),
+      weightClass: weightClass(mPer100g),
       sts: stsNum,
       stsClass: stsClass(stsNum),
     };
@@ -578,6 +581,15 @@ function parseMeasuredGauges(text) {
   let m;
   while ((m = re.exec(seg))) out.push({ needle: m[1] + 'mm', sts: m[2], rows: m[3] });
   return out;
+}
+/* "100g당 212.5m" · "2합 기준 100g당 212.5m" · "1볼 100g / 230m" → 100g당 m */
+function parsePer100g(text) {
+  const t = String(text || '');
+  /* 100g 기준을 콕 집어 적은 값이 우선 ("1합 100g / 425m (2합 100g당 212.5m)" 같은 표기) */
+  const explicit = t.match(/100\s*g\s*(?:당|기준)[^0-9]{0,6}([\d,]+(?:\.\d+)?)\s*m/i);
+  if (explicit) return num(explicit[1]);
+  const plain = t.match(/100\s*g\s*[/·,]?\s*(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
+  return plain ? num(plain[1]) : null;
 }
 function parseSts(text) {
   const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*코/);
@@ -1007,11 +1019,12 @@ function renderAllList() {
     }
     if (it.kind === 'yarn') {
       const y = it.o;
+      const yarnAmt = [y.m ? `총 ${fmt(y.m)}m` : '', y.mPer100g ? `100g당 ${f1(y.mPer100g)}m` : '', y.g ? `${fmt(y.g)}g` : ''].filter(Boolean);
       return `<article class="card">
         <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
         <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
         ${[y.color, y.amount].filter(Boolean).length ? `<p class="sub">${esc([y.color, y.amount].filter(Boolean).join(' · '))}</p>` : ''}
-        ${(y.m || y.g || y.mPer100g) ? `<p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>` : ''}
+        ${yarnAmt.length ? `<p class="tiny" style="margin:5px 0 0">${yarnAmt.join(' · ')}</p>` : ''}
         ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
         ${(y.gaugeText || y.needle) ? `<p class="tiny muted" style="margin:3px 0 0">${(y.gaugeText && (y.measured || []).length) ? '라벨 ' : ''}${esc(y.gaugeText)}${y.gaugeText && y.needle ? ' · ' : ''}${esc(y.needle || '')}</p>` : ''}
         ${(y.measured || []).length ? `<p class="tiny" style="margin:3px 0 0;color:#2F2419">내 실측 ${y.measured.map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ')}</p>` : ''}
