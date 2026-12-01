@@ -60,7 +60,7 @@
   .tab .cnt{font-size:11.5px;color:var(--faint);margin-left:3px}
   .tab.on{background:var(--ink);border-color:var(--ink);color:#FBF3D9}
   .tab.on .cnt{color:#D8C79F}
-  .stitch{height:0;border-top:2px dashed #E3CB8C;margin:0 0 0}
+  .stitch{height:0;border-top:2px dashed #DCC47E;margin:0}
 
   /* ---------- layout ---------- */
   main{padding:16px 16px 0}
@@ -192,6 +192,7 @@
   .quickbar button + button::before{content:"";position:absolute;left:0;top:26%;bottom:26%;width:1px;background:rgba(247,237,206,.25)}
 
   /* ---------- gate ---------- */
+  .gate[hidden]{display:none}
   .gate{
     position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px
   }
@@ -222,9 +223,9 @@
   .sheet{
     position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:20px 20px 0 0;z-index:75;
     padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
-    transform:translateY(100%);transition:transform .24s ease;max-height:82vh;overflow:auto
+    transform:translateY(100%);transition:transform .24s ease;max-height:82vh;overflow:auto;visibility:hidden
   }
-  .sheet.on{transform:translateY(0)}
+  .sheet.on{transform:translateY(0);visibility:visible}
   .sheet h3{font-size:18px;margin-bottom:12px}
   .sheet .close{position:absolute;right:14px;top:14px;font-size:18px;color:var(--sub)}
   .pick{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
@@ -468,7 +469,13 @@ function parseYarnAmounts(y) {
   const spec = YARN_SPECS.find((s) => s.like.test(y.name || ''));
   if (!m && spec && g) m = Math.round(g / spec.g * spec.m);
   if (!g && spec && m) g = Math.round(m / spec.m * spec.g);
-  return { g, m, spec };
+  /* 1볼·1콘 단위 (예: "콘당 260g / 약 800m") — 볼 수 계산에 쓴다 */
+  const ug = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)\D{0,6}([\d,]+(?:\.\d+)?)\s*g/i);
+  const um = text.match(/(?:콘당|볼당|1\s*볼|1\s*콘)[^]{0,26}?(?:약\s*)?([\d,]+(?:\.\d+)?)\s*m/i);
+  const unitG = ug ? num(ug[1]) : (spec ? spec.g : null);
+  const unitM = um ? num(um[1]) : (spec && unitG ? Math.round(unitG / spec.g * spec.m) : null);
+  const unitLabel = /콘/.test(text + (y.name || '')) ? '콘' : '볼';
+  return { g, m, spec, unitG, unitM, unitLabel };
 }
 
 function buildYarns() {
@@ -478,12 +485,26 @@ function buildYarns() {
       ...y,
       g: a.g, m: a.m,
       mPer100g: a.m && a.g ? (a.m / a.g) * 100 : null,
+      unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
       needle: a.spec ? a.spec.needle : '',
       weightClass: weightClass(a.m && a.g ? (a.m / a.g) * 100 : null),
+      sts: parseSts(a.spec ? a.spec.gauge : (y.weightText || '')),
+      stsClass: stsClass(parseSts(a.spec ? a.spec.gauge : (y.weightText || ''))),
     };
   });
+}
+
+/* 실 굵기 비교는 ‘10cm 코수’ 기준이 가장 믿을 만하다 (m/100g은 같은 굵기도 편차가 큼) */
+function stsClass(v) {
+  if (!v) return null;
+  if (v >= 32) return 0; if (v >= 28) return 1; if (v >= 24) return 2; if (v >= 22) return 3;
+  if (v >= 20) return 4; if (v >= 18) return 5; if (v >= 15) return 6; return 7;
+}
+function parseSts(text) {
+  const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*코/);
+  return m ? Number(m[1]) : null;
 }
 
 function weightClass(mPer100g) {
@@ -574,6 +595,7 @@ function renderStudio() {
   $('#workingCnt').textContent = `진행중 ${ps.length}건`;
   $('#workingList').innerHTML = ps.length ? ps.map((p) => {
     const pr = progressOf(p);
+    const steps = (S.data.steps && S.data.steps[p.id]) || [];
     const photos = (S.data.photos && S.data.photos[p.id]) || [];
     const pat = findPatternFor(p.title);
     const gauge = pat && pat.gauge;
@@ -593,7 +615,7 @@ function renderStudio() {
         </div>
       </div>
       <div class="steps">
-        <div class="steps-h"><span>다음에 할 단계</span><span>${pr == null ? '' : pr + '%'}</span></div>
+        <div class="steps-h"><span>다음에 할 단계</span><span>${steps.length ? steps.filter((s) => s.checked).length + '/' + steps.length : ''}</span></div>
         ${stepRows(p)}
         ${S.newStepFor === p.id ? `
           <div class="inline-add">
@@ -655,31 +677,38 @@ function computeMatch() {
   const pats = buildPatterns().filter((p) => p.gauge && p.spec);
   const rows = pats.map((p) => {
     const wc = weightClass(p.mPer100g);
-    const classGap = (y.weightClass && wc) ? Math.abs(y.weightClass.idx - wc.idx) : 0;
+    const pStsClass = stsClass(p.gauge.sts);
+    const classGap = (y.stsClass != null && pStsClass != null)
+      ? Math.abs(y.stsClass - pStsClass)
+      : ((y.weightClass && wc) ? Math.abs(y.weightClass.idx - wc.idx) : 0);
     const stsDiff = mySts ? ((mySts - p.gauge.sts) / p.gauge.sts) * 100 : null;
     const rowsDiff = myRows ? ((myRows - p.gauge.rows) / p.gauge.rows) * 100 : null;
-    const yarnPerBall = y.mPer100g * ((y.ballG || 100) / 100);
+    const yarnPerUnit = y.unitM || (y.mPer100g ? y.mPer100g * ((y.unitG || 100) / 100) : null);
     const sizes = p.sizes.map((s) => {
       const needM = s.m != null ? s.m : (s.g != null && p.mPer100g ? (s.g * p.mPer100g) / 100 : null);
-      const balls = needM != null && yarnPerBall ? needM / yarnPerBall : null;
-      const have = y.m != null ? y.m : null;
-      return { ...s, needM, balls, ok: needM != null && have != null ? have >= needM : null, short: needM != null && have != null ? have - needM : null };
+      let balls = null;
+      if (needM != null && yarnPerUnit) balls = needM / yarnPerUnit;
+      else if (s.g != null && y.unitG) balls = s.g / y.unitG;
+      const ok = needM != null && y.m != null ? y.m >= needM : (s.g != null && y.g != null ? y.g >= s.g : null);
+      const short = needM != null && y.m != null ? y.m - needM : (s.g != null && y.g != null ? y.g - s.g : null);
+      return { ...s, needM, balls, ok, short };
     });
     const best = sizes.filter((s) => s.ok).sort((a, b) => (a.needM || 0) - (b.needM || 0))[0] || null;
     let score = classGap * 10 + (stsDiff == null ? 0 : Math.abs(stsDiff));
     if (classGap >= 2) score += 25;
-    return { p, classGap, stsDiff, rowsDiff, sizes, best, score, yarnPerBall };
+    return { p, classGap, stsDiff, rowsDiff, sizes, best, score, yarnPerUnit };
   }).sort((a, b) => a.score - b.score);
-  S.match = { y, mySts, rows };
+  S.match = { y, mySts, rows, unitLabel: y.unitLabel || '볼' };
   renderMatchResult();
 }
 
 function fitTag(stsDiff) {
   if (stsDiff == null) return '<span class="tag">게이지 미입력</span>';
   const a = Math.abs(stsDiff);
-  if (a <= 3) return `<span class="tag good">게이지 거의 일치 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
-  if (a <= 8) return `<span class="tag">게이지 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
-  return `<span class="tag warn">게이지 차이 큼 ${stsDiff > 0 ? '+' : ''}${f1(stsDiff)}%</span>`;
+  const word = stsDiff > 0 ? '촘촘' : '성김';
+  if (a <= 3) return `<span class="tag good">게이지 거의 일치 (${f1(a)}% ${word})</span>`;
+  if (a <= 8) return `<span class="tag">내 게이지 ${f1(a)}% ${word}</span>`;
+  return `<span class="tag warn">게이지 차이 큼 · ${f1(a)}% ${word}</span>`;
 }
 
 function renderMatchResult() {
@@ -697,9 +726,10 @@ function renderMatchResult() {
     const p = r.p;
     const sizeText = r.sizes.length ? r.sizes.map((s) => `${s.label} ${s.needM ? fmt(s.needM) + 'm' : (s.g ? fmt(s.g) + 'g' : '—')}${r.sizes.length > 1 ? '' : ''}`).join(' · ') : '사이즈 정보 없음';
     const best = r.best;
+    const unit = m.unitLabel || '볼';
     const bestLine = best
-      ? `가장 작은 사이즈 <b>${esc(best.label)}</b> = ${fmt(best.needM)}m → <b>${f1(best.balls)}볼/콘</b> 필요 ${best.short >= 0 ? `(보유에서 ${fmt(best.short)}m 남음)` : ''}`
-      : (r.sizes.length && r.sizes[0].needM && m.y.m ? `보유 ${fmt(m.y.m)}m로는 부족해요 — 가장 작은 ${r.sizes[0].label}사이즈도 ${fmt(r.sizes[0].needM)}m 필요` : '소요량 정보 없음');
+      ? `보유량으로 뜰 수 있는 가장 작은 사이즈 <b>${esc(best.label)}</b> — ${best.needM ? fmt(best.needM) + 'm' : fmt(best.g) + 'g'} → <b>${f1(best.balls)}${unit}</b> 필요${best.short ? ` (${fmt(Math.abs(best.short))}${best.needM ? 'm' : 'g'} 여유)` : ''}`
+      : (r.sizes.length && (r.sizes[0].needM || r.sizes[0].g) ? `보유량으로는 가장 작은 ${esc(r.sizes[0].label)}사이즈도 부족해요 — ${r.sizes[0].needM ? fmt(r.sizes[0].needM) + 'm' : fmt(r.sizes[0].g) + 'g'} 필요` : '소요량 정보 없음');
     return `<article class="card match">
       ${p.thumb ? `<div class="thumb ph" style="background-image:url('${esc(p.thumb)}')"></div>` : '<div class="thumb">도안</div>'}
       <div style="flex:1;min-width:0">
@@ -743,27 +773,27 @@ function runCalc() {
   if (!p) { toast('도안을 골라 주세요'); return; }
   const mySts = num($('#cMySts').value), myRows = num($('#cMyRows').value), want = num($('#wantBust').value);
   if (!mySts) { toast('내 스와치 코수를 먼저 넣어 주세요'); return; }
-  const ratio = mySts / p.gauge.sts;
-  const rowRatio = myRows ? myRows / p.gauge.rows : null;
-  const stsDiff = (ratio - 1) * 100;
-  const rowsDiff = rowRatio ? (rowRatio - 1) * 100 : null;
+  /* 내 게이지가 도안보다 촘촘하면(코수가 많으면) 같은 코수로 더 좁게 나온다 */
+  const stsDiff = (mySts / p.gauge.sts - 1) * 100;
+  const rowsDiff = myRows ? (myRows / p.gauge.rows - 1) * 100 : null;
+  const widthRatio = p.gauge.sts / mySts;
   const sizes = p.sizes.filter((s) => s.bust).map((s) => {
-    const est = s.bust * ratio;
+    const est = s.bust * widthRatio;
     return { ...s, est };
   });
   let best = null;
   if (want) best = sizes.slice().sort((a, b) => Math.abs(a.est - want) - Math.abs(b.est - want))[0];
-  S.calc = { p, mySts, myRows, want, ratio, rowRatio, stsDiff, rowsDiff, sizes, best };
+  S.calc = { p, mySts, myRows, want, widthRatio, stsDiff, rowsDiff, sizes, best };
   renderCalcResult();
 }
 
 function needleAdvice(diff) {
-  if (Math.abs(diff) <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.', cls: 'good' };
-  const dir = diff > 0 ? '올리' : '내리';
+  if (Math.abs(diff) <= 2) return { text: '바늘을 그대로 써도 좋아요. 스와치 게이지가 도안과 거의 같아요.' };
+  const dir = diff > 0 ? '올리고' : '내리고';
+  const what = diff > 0 ? '촘촘해요 — 같은 코수로 뜨면 도안보다 좁게 나와요' : '성겨요 — 같은 코수로 뜨면 도안보다 넓게 나와요';
   const steps = Math.max(1, Math.round(Math.abs(diff) / 5));
   return {
-    text: `내 편물이 도안보다 ${Math.abs(f1(diff))}% ${diff > 0 ? '촘촘해요(같은 코수면 더 좁게 나옴)' : '성겨요(같은 코수면 더 넓게 나옴)'} → 바늘을 ${steps}호 ${dir}거나(0.5mm 단위), 아래 표에서 예상 완성 둘레를 보고 사이즈를 조정하세요.`,
-    cls: Math.abs(diff) <= 8 ? '' : 'warn',
+    text: `내 편물이 도안보다 ${f1(Math.abs(diff))}% ${what}. 바늘을 ${steps}호 ${dir}(0.5mm 단위) 게이지를 맞추는 게 가장 정확하고, 바늘을 그대로 쓸 거라면 아래 표에서 사이즈를 조정하세요.`,
   };
 }
 
@@ -772,7 +802,7 @@ function renderCalcResult() {
   const box = $('#calcResult');
   if (!c) { box.innerHTML = ''; return; }
   const adv = needleAdvice(c.stsDiff);
-  const rowsLine = c.rowsDiff == null ? '' : `<div class="kv"><span>단수 차이</span><span class="v">${c.rowsDiff > 0 ? '+' : ''}${f1(c.rowsDiff)}% ${c.rowsDiff > 3 ? '→ 세로 길이가 길어져요' : c.rowsDiff < -3 ? '→ 세로 길이가 짧아져요' : '→ 세로 길이 무난'}</span></div>`;
+  const rowsLine = c.rowsDiff == null ? '' : `<div class="kv"><span>단수 차이</span><span class="v">${c.rowsDiff > 0 ? '+' : ''}${f1(c.rowsDiff)}% ${c.rowsDiff > 3 ? '→ 같은 단수면 세로가 짧아져요' : c.rowsDiff < -3 ? '→ 같은 단수면 세로가 길어져요' : '→ 세로 길이 무난'}</span></div>`;
   const table = c.sizes.length ? `
     <table class="t">
       <thead><tr><th>도안 사이즈</th><th>원작 가슴</th><th>내 게이지 예상</th></tr></thead>
@@ -782,8 +812,11 @@ function renderCalcResult() {
         <td>${f1(s.est)}cm</td>
       </tr>`).join('')}</tbody>
     </table>` : '';
+  const gap = c.best ? Math.abs(c.best.est - c.want) : 0;
+  const outside = c.best && gap > 5;
   const bestLine = c.best ? `<div class="card" style="background:#FDF3D2;border-color:#F0DFA8;margin-top:10px">
-      <p style="margin:0;font-size:13.5px;line-height:1.6">원하는 <b>${c.want}cm</b>에 가장 가까운 건 <b>${esc(c.best.label)} 사이즈</b> — 내 게이지로 뜨면 약 <b>${f1(c.best.est)}cm</b>${Math.abs(c.best.est - c.want) <= 3 ? ' (거의 딱 맞아요)' : ''}.</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.6">원하는 <b>${c.want}cm</b>에 가장 가까운 건 <b>${esc(c.best.label)} 사이즈</b> — 내 게이지로 뜨면 약 <b>${f1(c.best.est)}cm</b>${gap <= 3 ? ' (거의 딱 맞아요)' : ''}.</p>
+      ${outside ? `<p class="tiny" style="margin:8px 0 0;line-height:1.6">원하는 둘레와 ${f1(gap)}cm 차이가 나요. ${c.best.est > c.want ? '가장 작은 사이즈도 원하는 둘레보다 커서,' : '가장 큰 사이즈도 원하는 둘레보다 작아서,'} 이 도안은 코수를 줄이거나(도안 수정) 다른 도안을 고르는 게 맞아요.${c.p.spec && c.p.spec.ease ? ' (' + esc(c.p.spec.ease) + ')' : ''}</p>` : ''}
     </div>` : '';
   box.innerHTML = `
     <div class="card verdict">
@@ -842,8 +875,9 @@ function renderAllList() {
         <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
         <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
         <p class="sub">${[y.color, y.amount].filter(Boolean).join(' · ')}</p>
-        <p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>
+        ${(y.m || y.g || y.mPer100g) ? `<p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>` : ''}
         ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
+        ${y.gaugeText ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.gaugeText)}${y.needle ? ' · ' + esc(y.needle) : ''}</p>` : ''}
         <div style="margin-top:6px"><button class="btn sm" data-tomatch="${esc(y.name)}">이 실로 도안 찾기</button></div>
       </article>`;
     }
@@ -984,7 +1018,7 @@ function switchTab(tab) {
 }
 
 document.addEventListener('click', async (ev) => {
-  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-addstep],[data-delstep],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g]');
+  const el = ev.target.closest('[data-tab],[data-quick],[data-photo],[data-gauge],[data-done],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g]');
   if (!el) return;
 
   if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
