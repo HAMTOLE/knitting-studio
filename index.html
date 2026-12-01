@@ -1310,6 +1310,7 @@ async function tryGate() {
       S.data = d; renderAll();
     } catch (err) {
       if (err.code === 401) { showGate(''); }
+      else if (err.code === 404) loadDemo('Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록과 열람 키 화면이 나타나요.');
       else loadDemo('노션 연결 전이라 예시 데이터로 보고 있어요.');
       return;
     }
