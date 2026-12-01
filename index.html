@@ -446,7 +446,9 @@ async function boot() {
   } catch (err) {
     if (err.code === 401) { showGate('열람 키가 맞지 않아요. 다시 넣어 주세요.'); return; }
     // Worker 가 아직 /knitting 을 모르거나 네트워크 문제 → 예시 화면
-    loadDemo(/not|404/i.test(err.message) ? '노션 연결(Worker /knitting)이 아직 준비되지 않았어요. 지금은 예시 데이터로 보고 있어요.' : '노션에 연결하지 못했어요. 예시 데이터로 보고 있어요.');
+    loadDemo(err.code === 404 || /not|404|새 코드/i.test(err.message)
+      ? 'Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록이 떠요.'
+      : '노션에 연결하지 못했어요. 예시 데이터로 보고 있어요.');
   }
 }
 
