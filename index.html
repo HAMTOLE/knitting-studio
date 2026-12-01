@@ -547,6 +547,7 @@ function buildYarns() {
       unitG: a.unitG, unitM: a.unitM, unitLabel: a.unitLabel || '볼',
       fiber: a.spec ? a.spec.fiber : '',
       gaugeText: a.spec ? a.spec.gauge : (y.weightText || ''),
+      measured: parseMeasuredGauges(y.weightText),
       needle: a.spec ? a.spec.needle : '',
       weightClass: weightClass(a.m && a.g ? (a.m / a.g) * 100 : null),
       sts: parseSts(a.spec ? a.spec.gauge : (y.weightText || '')),
@@ -560,6 +561,18 @@ function stsClass(v) {
   if (!v) return null;
   if (v >= 32) return 0; if (v >= 28) return 1; if (v >= 24) return 2; if (v >= 22) return 3;
   if (v >= 20) return 4; if (v >= 18) return 5; if (v >= 15) return 6; return 7;
+}
+/* 노션 「실 굵기」에 적은 내 실측(예: "내 실측(진저 퍼플): 4.0mm 22코×26단 / 4.5mm 20코×26단")을 읽는다 */
+function parseMeasuredGauges(text) {
+  const t = String(text || '');
+  const i = t.search(/실측/);
+  if (i < 0) return [];
+  const seg = t.slice(i);
+  const out = [];
+  const re = /(\d+(?:\.\d+)?)\s*mm[^0-9]{0,6}?(\d+(?:\.\d+)?)\s*코\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*단/g;
+  let m;
+  while ((m = re.exec(seg))) out.push({ needle: m[1] + 'mm', sts: m[2], rows: m[3] });
+  return out;
 }
 function parseSts(text) {
   const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*코/);
@@ -995,7 +1008,8 @@ function renderAllList() {
         <p class="sub">${[y.color, y.amount].filter(Boolean).join(' · ')}</p>
         ${(y.m || y.g || y.mPer100g) ? `<p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>` : ''}
         ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
-        ${y.gaugeText ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.gaugeText)}${y.needle ? ' · ' + esc(y.needle) : ''}</p>` : ''}
+        ${y.gaugeText ? `<p class="tiny muted" style="margin:3px 0 0">${(y.measured || []).length ? '라벨 ' : ''}${esc(y.gaugeText)}${y.needle ? ' · ' + esc(y.needle) : ''}</p>` : ''}
+        ${(y.measured || []).length ? `<p class="tiny" style="margin:3px 0 0;color:#2F2419">내 실측 ${y.measured.map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ')}</p>` : ''}
         ${memoHtml('yarn', y.id)}
         <div style="margin-top:6px"><button class="btn sm" data-tomatch="${esc(y.name)}">이 실로 도안 찾기</button></div>
       </article>`;
