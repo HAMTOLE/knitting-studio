@@ -1010,10 +1010,10 @@ function renderAllList() {
       return `<article class="card">
         <div class="badges"><span class="chip grey">보유 실</span><span class="when">${esc(y.company || '')}</span></div>
         <h3 style="margin-top:4px;font-size:15.5px">${esc(y.name)}</h3>
-        <p class="sub">${[y.color, y.amount].filter(Boolean).join(' · ')}</p>
+        ${[y.color, y.amount].filter(Boolean).length ? `<p class="sub">${esc([y.color, y.amount].filter(Boolean).join(' · '))}</p>` : ''}
         ${(y.m || y.g || y.mPer100g) ? `<p class="tiny" style="margin:5px 0 0">${y.m ? `총 ${fmt(y.m)}m` : ''}${y.mPer100g ? ` · 100g당 ${f1(y.mPer100g)}m` : ''}${y.g ? ` · ${fmt(y.g)}g` : ''}</p>` : ''}
         ${y.fiber ? `<p class="tiny muted" style="margin:3px 0 0">${esc(y.fiber)}</p>` : ''}
-        ${y.gaugeText ? `<p class="tiny muted" style="margin:3px 0 0">${(y.measured || []).length ? '라벨 ' : ''}${esc(y.gaugeText)}${y.needle ? ' · ' + esc(y.needle) : ''}</p>` : ''}
+        ${(y.gaugeText || y.needle) ? `<p class="tiny muted" style="margin:3px 0 0">${(y.gaugeText && (y.measured || []).length) ? '라벨 ' : ''}${esc(y.gaugeText)}${y.gaugeText && y.needle ? ' · ' : ''}${esc(y.needle || '')}</p>` : ''}
         ${(y.measured || []).length ? `<p class="tiny" style="margin:3px 0 0;color:#2F2419">내 실측 ${y.measured.map((g) => `${esc(g.needle)} ${esc(g.sts)}코×${esc(g.rows)}단`).join(' · ')}</p>` : ''}
         ${memoHtml('yarn', y.id)}
         <div style="margin-top:6px"><button class="btn sm" data-tomatch="${esc(y.name)}">이 실로 도안 찾기</button></div>
