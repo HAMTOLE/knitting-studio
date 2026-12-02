@@ -423,7 +423,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v) => { const n = Number(String(v ?? '').replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : null; };
 const fmt = (n) => n == null ? '—' : Math.round(n).toLocaleString('ko-KR');
-const f1 = (n) => n == null ? '—' : (Math.round(n * 10) / 10).toFixed(1);
+const f1 = (n) => n == null ? '—' : String(Math.round(n * 10) / 10);
 const todayIso = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); };
 const d2 = (iso) => { if (!iso) return ''; const s = String(iso).slice(0, 10); return s.slice(5, 7) + '/' + s.slice(8, 10); };
 
@@ -1752,7 +1752,7 @@ document.addEventListener('click', async (ev) => {
   if (lb) { $('#lightboxImg').src = lb.dataset.lightbox; $('#lightbox').classList.add('on'); return; }
   if (ev.target.id === 'lightbox' || ev.target.id === 'lightboxImg') { $('#lightbox').classList.remove('on'); return; }
 
-  const el = ev.target.closest('[data-tab],[data-tool],[data-photo],[data-gauge],[data-finish],[data-finishquick],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-pause],[data-resume],[data-detail],[data-detail-act],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g],[data-tpl],[data-tpladd],[data-tplall],[data-owned],[data-nextcheck],[data-cardyarn],[data-cardpat]');
+  const el = ev.target.closest('[data-tab],[data-tool],[data-photo],[data-gauge],[data-finish],[data-finishquick],[data-finphoto],[data-dofinish],[data-memo],[data-savememo],[data-addstep],[data-delstep],[data-step],[data-savestep],[data-todo],[data-tocalc],[data-tomatch],[data-start],[data-pause],[data-resume],[data-detail],[data-detail-act],[data-closesheet],[data-savetodo],[data-sheetstart],[data-g],[data-tpl],[data-tpladd],[data-tplall],[data-owned],[data-nextcheck]');
   if (!el) {
     /* 카드의 빈 곳을 눌러도 그 항목의 상세 시트가 열린다 (버튼·링크·입력칸은 각자 처리) */
     if (ev.target.closest('a,input,textarea,select,button')) return;
