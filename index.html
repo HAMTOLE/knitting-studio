@@ -418,6 +418,7 @@
    2026-12-02 — 5탭 개편(작업실·실·도안·위시·전체) + 도구를 하단 바로 분리
    2026-12-02 — 에디토리얼 매거진형 개편: 카드는 번호/상태 라벨·썸네일·핵심 2~3줄·완료 체크만,
                 단계·코멘트·사진·스펙은 카드를 눌러 여는 상세 시트로 (시안 1)
+   2026-12-03 — 완성 기록: 세탁 전·후 치수 두 칸 + 사용(세탁 후) 무게, 기록 보기에서 두 줄로 표시
    ============================================================ */
 const API_BASE = 'https://family-notion.mynamebiya.workers.dev';
 const KEY_STORE = 'knit.studio.key';
@@ -774,7 +775,8 @@ function doneLine(p) {
   if (p.usedM) parts.push(fmt(p.usedM) + 'm');
   if (!parts.length && p.usedText) parts.push(p.usedText);
   if (!parts.length) return '';
-  return `<p class="fin-line">🧶 사용 ${parts.join(' · ')}${p.doneSize && p.doneSize !== '-' ? ' · ' + esc(p.doneSize) : ''}</p>`;
+  const sz = sizeInline(p.doneSize);
+  return `<p class="fin-line">🧶 사용 ${parts.join(' · ')}${sz ? ' · ' + esc(sz) : ''}</p>`;
 }
 
 /* ---------- 단계 줄 ---------- */
@@ -981,6 +983,7 @@ function renderWishTab() {
 function projectMiniCard(p, idx) {
   const st = stOf(p);
   const label = p.status === '진행완료' ? 'DONE' : (p.status === '중단' ? 'PAUSED' : 'PROJECT');
+  const sz = sizeInline(p.doneSize);
   return `<article class="card" data-cardproj="${p.id}">
     <div class="num"><span>${pad2(idx)} / ${label}</span><span class="r">${p.done ? d2(p.done) + ' 완료' : (p.start ? d2(p.start) + ' 시작' : '')}</span></div>
     <div class="work-row">
@@ -988,7 +991,7 @@ function projectMiniCard(p, idx) {
       <div class="work-body">
         <h2 class="work-title">${esc(p.title)}${p.size && p.size !== '-' ? `<span class="sz">${esc(p.size)}</span>` : ''}</h2>
         <p class="work-sub">${esc([clean(p.origYarn), clean(p.subYarn)].filter(Boolean).join(' → ') || '실 정보 없음')}${p.type ? ' · ' + esc(p.type) : ''}</p>
-        <div class="nextline"><span class="k">상태 :</span><span class="v">${esc(st.label)}${p.doneSize && p.doneSize !== '-' ? ' · ' + esc(p.doneSize) : ''}</span></div>
+        <div class="nextline"><span class="k">상태 :</span><span class="v">${esc(st.label)}${sz ? ' · ' + esc(sz) : ''}</span></div>
         ${doneLine(p)}
         <div><button class="check line" data-detail="${p.id}">기록 · 사진 →</button></div>
       </div>
@@ -1426,20 +1429,57 @@ async function saveMemo(kind, id) {
 }
 
 /* ---------- 🧶 완성 기록 ---------- */
+/* 노션 「완성 사이즈」 글을 세탁 전·후 두 칸으로 나눠 읽는다.
+   "세탁 전: … / 세탁 후: …" 형태가 아니면 예전처럼 한 덩어리로 보고 세탁 전 칸에 넣는다. */
+function parseDoneSize(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t || t === '-') return { before: '', after: '' };
+  const BEFORE = /세탁\s*전\s*[:：]/;
+  const AFTER = /세탁\s*후\s*[:：]/;
+  const strip = (s) => s.replace(/^[\s/·|]+|[\s/·|]+$/g, '');
+  const ai = t.search(AFTER);
+  const bi = t.search(BEFORE);
+  if (ai > -1) {
+    return { before: strip(t.slice(0, ai).replace(BEFORE, '')), after: strip(t.slice(ai).replace(AFTER, '')) };
+  }
+  if (bi > -1) return { before: strip(t.slice(bi).replace(BEFORE, '')), after: '' };
+  return { before: t, after: '' };
+}
+/* 두 칸 값을 노션 「완성 사이즈」 한 칸에 넣을 글자로 합친다 (둘 다/하나만/없음) */
+function sizeText(before, after) {
+  const b = String(before == null ? '' : before).trim();
+  const a = String(after == null ? '' : after).trim();
+  if (b && a) return `세탁 전: ${b} / 세탁 후: ${a}`;
+  if (b) return `세탁 전: ${b}`;
+  if (a) return `세탁 후: ${a}`;
+  return '';
+}
+/* 카드 한 줄에 넣을 짧은 치수 표기 — 둘 다 있으면 세탁 후 치수만 */
+function sizeInline(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t || t === '-') return '';
+  const { before, after } = parseDoneSize(t);
+  if (before && after) return '세탁 후 ' + after;
+  if (before) return before;
+  if (after) return '세탁 후 ' + after;
+  return '';
+}
 function sheetFinish(id, mode) {
   const p = findProj(id);
   if (!p) return;
   const finishing = mode !== 'edit' && p.status !== '진행완료';
+  const size = parseDoneSize(p.doneSize);
   S.finPhoto = null;
   openSheet(`
     <button class="close" data-closesheet>✕</button>
-    <h3>${finishing ? '완성 기록' : '완성 길이 · 무게'}</h3>
-    <p class="tiny muted" style="margin:-2px 0 12px">${esc(p.title)}${finishing ? ' · 완료로 옮기면서 함께 기록해요' : ''} — 노션 「완성 무게」 칸에 무게·길이로 저장돼요.</p>
+    <h3>${finishing ? '완성 기록' : '완성 치수 · 무게'}</h3>
+    <p class="tiny muted" style="margin:-2px 0 12px">${esc(p.title)}${finishing ? ' · 완료로 옮기면서 함께 기록해요' : ''} — 치수는 「완성 사이즈」, 무게·길이는 「완성 무게」 칸에 저장돼요.</p>
     <div class="grid2">
       <div class="field"><label>사용 길이</label><div class="unit"><input id="finM" inputmode="decimal" value="${p.usedM != null ? p.usedM : ''}" placeholder="예: 1150"><em>m</em></div></div>
-      <div class="field"><label>사용 무게</label><div class="unit"><input id="finG" inputmode="decimal" value="${p.usedG != null ? p.usedG : ''}" placeholder="예: 322"><em>g</em></div></div>
+      <div class="field"><label>사용(세탁 후) 무게</label><div class="unit"><input id="finG" inputmode="decimal" value="${p.usedG != null ? p.usedG : ''}" placeholder="예: 322"><em>g</em></div></div>
     </div>
-    <div class="field"><label>완성 사이즈 (선택)</label><input id="finSize" maxlength="120" value="${esc(p.doneSize || '')}" placeholder="예: 가슴 100cm"></div>
+    <div class="field"><label>세탁 전 치수</label><input id="finSizeBefore" maxlength="120" value="${esc(size.before)}" placeholder="예: 가로 42cm · 세로 45cm"></div>
+    <div class="field"><label>세탁 후 치수</label><input id="finSizeAfter" maxlength="120" value="${esc(size.after)}" placeholder="예: 가로 40cm · 세로 45cm"></div>
     <div class="field"><label>한 줄 코멘트</label><textarea id="finNote" rows="3" maxlength="900" placeholder="예: 세탁 후 살짝 늘어남 · 다음엔 소매 길게">${esc(p.note || '')}</textarea></div>
     <div class="field"><label>완성 사진 (선택)</label>
       <button class="btn ghost" data-finphoto="1" style="width:100%">사진 고르기</button>
@@ -1453,7 +1493,8 @@ async function saveFinish(id, mode) {
   if (!p) return;
   const m = num($('#finM').value), g = num($('#finG').value);
   const note = ($('#finNote').value || '').trim();
-  const size = ($('#finSize').value || '').trim();
+  const size = sizeText($('#finSizeBefore').value, $('#finSizeAfter').value);
+  if (size.length > 200) { toast('치수는 합쳐 200자까지 저장돼요 — 조금 줄여 주세요'); return; }
   if (S.demo) {
     p.usedM = m; p.usedG = g; p.note = note; p.doneSize = size;
     if (mode === 'done') { p.status = '진행완료'; p.done = todayIso(); }
@@ -1511,6 +1552,16 @@ function detailRows(p) {
   const row = (k, v) => (v == null || String(v).trim() === '' || v === '-')
     ? '' : `<div class="kv"><span>${esc(k)}</span><span class="v">${esc(String(v))}</span></div>`;
   const used = p.usedText || [p.usedG ? fmt(p.usedG) + 'g' : '', p.usedM ? fmt(p.usedM) + 'm' : ''].filter(Boolean).join(' / ');
+  /* 세탁 전·후가 함께 적혀 있으면 두 줄로 나눠 보여 준다 */
+  const sizeRows = (v) => {
+    const t = String(v == null ? '' : v).trim();
+    if (!t || t === '-') return '';
+    const { before, after } = parseDoneSize(t);
+    if (before && after) return row('세탁 전 치수', before) + row('세탁 후 치수', after);
+    if (after) return row('세탁 후 치수', after);
+    if (before && before !== t) return row('세탁 전 치수', before);
+    return row('완성 사이즈', t);
+  };
   return [
     row('디자이너', p.artist),
     row('도안 사이즈', p.designSize),
@@ -1518,7 +1569,7 @@ function detailRows(p) {
     row('선택 사이즈', p.size),
     row('시작일', p.start),
     row('완료일', p.done),
-    row('완성 사이즈', p.doneSize),
+    sizeRows(p.doneSize),
     row('원작 게이지', gauge ? `${gauge.sts}코 × ${gauge.rows}단${gauge.needle ? ' @' + gauge.needle : ''}` : ''),
     row('원작 실', p.origYarn),
     row('원작실 사용 바늘', p.origNeedle),
@@ -1964,7 +2015,7 @@ function demoData() {
       { id: 'p1', title: '샘플 풀오버', artist: '예시', status: '진행중', type: '대바늘(의류)', size: 'M', start: '2026-11-18', done: '', origYarn: '예시 울', origNeedle: '4.5mm', subYarn: '샘플 실 04', subNeedle: '4.0mm', note: '소매가 좁아서 다음엔 한 사이즈 업', url: '' },
       { id: 'p2', title: '샘플 조끼', status: '진행중', type: '대바늘(의류)', size: '', start: '2026-11-02', subYarn: '샘플 실 07', subNeedle: '4.0mm', note: '', url: '' },
       { id: 'p3', title: '샘플 스웨터', status: '진행대기', type: '대바늘(의류)', size: '', subYarn: '', note: '도안 구매 전', url: '' },
-      { id: 'p4', title: '샘플 카디건', status: '진행완료', type: '대바늘(의류)', size: 'S', start: '2026-09-02', done: '2026-10-11', subYarn: '샘플 실 A', subNeedle: '4.0mm', note: '세탁 후 살짝 늘어남', usedG: 322, usedM: 1150, doneSize: '가슴 96cm', url: '' },
+      { id: 'p4', title: '샘플 카디건', status: '진행완료', type: '대바늘(의류)', size: 'S', start: '2026-09-02', done: '2026-10-11', subYarn: '샘플 실 A', subNeedle: '4.0mm', note: '세탁 후 살짝 늘어남', usedG: 322, usedM: 1150, doneSize: '세탁 전: 가슴 96cm · 총장 58cm / 세탁 후: 가슴 98cm · 총장 56cm', url: '' },
       { id: 'p5', title: '샘플 비니', status: '중단', type: '대바늘(소품)', size: '', start: '2026-08-01', note: '실이 모자라 멈춤', url: '' },
     ],
     patterns: [
