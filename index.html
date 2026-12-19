@@ -490,6 +490,20 @@ const S = {
   detailCache: {}, starting: false,
 };
 const DEMO_KEY = '__demo__';
+const CACHE_PREFIX = 'knit.studio.cache.';
+const projectIdAliases = new Map();
+const projectIdWaiters = new Map();
+const stepIdAliases = new Map();
+const stepIdWaiters = new Map();
+const todoIdAliases = new Map();
+const todoIdWaiters = new Map();
+const keyChains = new Map();
+const keyStates = new Map();
+let activeWrites = 0;
+let bootToken = 0;
+let resyncAfterWrites = false;
+let quietSyncing = false;
+let tmpSeq = 0;
 const daysSince = (iso) => { if (!iso) return null; const a = new Date(iso + 'T00:00:00Z'); const b = new Date((S.data.today || todayIso()) + 'T00:00:00Z'); return Math.max(0, Math.round((b - a) / 86400000)); };
 
 /* ---------- 프로젝트 진행상황 ----------
@@ -567,9 +581,190 @@ function shortAmount(text) {
   const last = all[all.length - 1];
   return (/대략|약|쯤/.test(t) ? '약 ' : '') + last[1] + last[2];
 }
-function findProj(id) { return (S.data.projects || []).find((p) => p.id === id) || null; }
+function canonPid(pid) { return projectIdAliases.get(pid) || pid; }
+function canonStepId(sid) { return stepIdAliases.get(sid) || sid; }
+function canonTodoId(id) { return todoIdAliases.get(id) || id; }
+function findTodo(id) {
+  const c = canonTodoId(id);
+  return (S.data.todos || []).find((t) => t.id === id || t.id === c) || null;
+}
+async function resolveTodoId(id) {
+  const w = todoIdWaiters.get(id);
+  if (w) {
+    const real = await w.promise;
+    if (real) { todoIdAliases.set(id, real); return real; }
+    return null;
+  }
+  return canonTodoId(id);
+}
+function findProj(id) { const c = canonPid(id); return (S.data.projects || []).find((p) => p.id === c || p.id === id) || null; }
 function findPat(id) { return (S.data.patterns || []).find((p) => p.id === id) || null; }
 function findYarn(id) { return (S.data.yarns || []).find((y) => y.id === id) || null; }
+function findStep(pid, sid) {
+  const real = canonStepId(sid);
+  return stepsOf(pid).find((s) => s.id === sid || s.id === real || s._tmpId === sid) || null;
+}
+
+/* ---------- 로컬 캐시 · 백그라운드 동기화 · 낙관적 저장 ---------- */
+function tempId(prefix) { tmpSeq += 1; return prefix + Date.now().toString(36) + '-' + tmpSeq; }
+function cacheTag(key) {
+  let h = 2166136261 >>> 0;
+  const s = String(key || '');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36);
+}
+function cacheSlot() {
+  if (!S.key || S.key === DEMO_KEY || S.demo) return '';
+  return CACHE_PREFIX + cacheTag(S.key);
+}
+function normalizeData(d) {
+  const x = d && typeof d === 'object' ? d : {};
+  return {
+    ...x,
+    projects: Array.isArray(x.projects) ? x.projects : [],
+    patterns: Array.isArray(x.patterns) ? x.patterns : [],
+    yarns: Array.isArray(x.yarns) ? x.yarns : [],
+    todos: Array.isArray(x.todos) ? x.todos : [],
+    steps: x.steps && typeof x.steps === 'object' ? x.steps : {},
+    photos: x.photos && typeof x.photos === 'object' ? x.photos : {},
+  };
+}
+function readCache() {
+  const slot = cacheSlot();
+  if (!slot) return null;
+  try {
+    const raw = localStorage.getItem(slot);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    const d = o && o.data ? o.data : o;
+    if (!d || typeof d !== 'object' || !Array.isArray(d.projects)) return null;
+    return normalizeData(d);
+  } catch (e) { return null; }
+}
+function writeCache() {
+  const slot = cacheSlot();
+  if (!slot) return;
+  try { localStorage.setItem(slot, JSON.stringify({ v: 1, savedAt: Date.now(), data: S.data })); } catch (e) {}
+}
+function applyServerData(d) {
+  S.data = normalizeData(d);
+  S.detailCache = {};
+  renderAll();
+}
+function showCacheBanner(msg) {
+  const b = $('#banner');
+  if (b) b.innerHTML = '<div class="banner" data-cachewarn="1"><b>저장된 화면</b> · ' + esc(msg) + '</div>';
+}
+function clearCacheBanner() {
+  const b = $('#banner');
+  if (b && b.querySelector('[data-cachewarn]')) b.innerHTML = '';
+}
+function beginWrite() { activeWrites += 1; }
+function endWrite() {
+  activeWrites = Math.max(0, activeWrites - 1);
+  if (activeWrites === 0) {
+    writeCache();
+    if (resyncAfterWrites && !S.demo && S.key && S.key !== DEMO_KEY) {
+      resyncAfterWrites = false;
+      quietSync();
+    }
+  }
+}
+function showWriteError(err, fallback) {
+  if (err && err.code === 401) { showGate('다시 열람 키를 넣어 주세요.'); return; }
+  toast((err && err.message) || fallback || '저장하지 못했어요');
+}
+function queueKey(key, task) {
+  const prev = keyChains.get(key) || Promise.resolve();
+  const next = prev.catch(() => {}).then(task);
+  keyChains.set(key, next);
+  next.finally(() => { if (keyChains.get(key) === next) keyChains.delete(key); }).catch(() => {});
+  return next;
+}
+function optimisticValue(key, opts) {
+  const { value, get, set, render, request, okMsg, failMsg, onSuccess, onError } = opts;
+  let st = keyStates.get(key);
+  if (!st) { st = { confirmed: get(), pending: 0 }; keyStates.set(key, st); }
+  else if (st.pending === 0) st.confirmed = get();
+  st.pending += 1;
+  beginWrite();
+  set(value);
+  if (render) render();
+  writeCache();
+  if (okMsg) toast(okMsg);
+  return queueKey(key, async () => {
+    try {
+      const res = await request();
+      st.confirmed = value;
+      st.pending = Math.max(0, st.pending - 1);
+      const last = st.pending === 0;
+      if (last) keyStates.delete(key);
+      if (onSuccess) onSuccess(res, last);
+      endWrite();
+    } catch (err) {
+      st.pending = Math.max(0, st.pending - 1);
+      const last = st.pending === 0;
+      if (last) {
+        keyStates.delete(key);
+        set(st.confirmed);
+        if (render) render();
+        writeCache();
+      }
+      endWrite();
+      showWriteError(err, failMsg);
+      if (onError) onError(err, last);
+    }
+  });
+}
+function waitProjectId(pid) {
+  if (!pid) return Promise.resolve('');
+  const w = projectIdWaiters.get(pid);
+  if (!w) return Promise.resolve(canonPid(pid));
+  return w.promise.then((id) => id || null);
+}
+async function resolveProjectId(pid) { return waitProjectId(pid); }
+function remapProjectId(temp, realId, item) {
+  const arr = S.data.projects || [];
+  const i = arr.findIndex((p) => p.id === temp);
+  if (i >= 0) arr[i] = { ...arr[i], ...(item || {}), id: realId };
+  S.data.steps = S.data.steps || {};
+  if (S.data.steps[temp]) {
+    if (!Array.isArray(S.data.steps[realId])) S.data.steps[realId] = S.data.steps[temp];
+    delete S.data.steps[temp];
+  }
+  S.data.photos = S.data.photos || {};
+  if (S.data.photos[temp]) {
+    S.data.photos[realId] = S.data.photos[temp];
+    delete S.data.photos[temp];
+  }
+  if (S.detailCache && S.detailCache[temp]) { S.detailCache[realId] = S.detailCache[temp]; delete S.detailCache[temp]; }
+  projectIdAliases.set(temp, realId);
+  const w = projectIdWaiters.get(temp);
+  if (w) { projectIdWaiters.delete(temp); w.resolve(realId); }
+}
+async function resolveStepId(sid) {
+  const w = stepIdWaiters.get(sid);
+  if (w) {
+    const real = await w.promise;
+    if (real) { stepIdAliases.set(sid, real); return real; }
+    return null;
+  }
+  return canonStepId(sid);
+}
+async function quietSync() {
+  if (quietSyncing || S.demo || !S.key || S.key === DEMO_KEY) return;
+  quietSyncing = true;
+  try {
+    const d = await api('/knitting/bootstrap');
+    if (S.demo) return;
+    if (activeWrites > 0) { resyncAfterWrites = true; return; }
+    applyServerData(d);
+    writeCache();
+    clearCacheBanner();
+  } catch (err) {
+    if (err && err.code === 401) showGate('다시 열람 키를 넣어 주세요.');
+  } finally { quietSyncing = false; }
+}
 
 /* ---------- 실 성분 · 스와치 표시 ---------- */
 const FIBER_KO = [['Extra fine', '엑스트라파인'], ['Super fine', '수퍼파인'], ['Superfine', '수퍼파인'], ['Cashmere', '캐시미어'], ['Cash', '캐시'], ['Wool', '울'], ['Nylon', '나일론'], ['Acrylic', '아크릴'], ['Mohair', '모헤어'], ['Alpaca', '알파카'], ['Merino', '메리노'], ['Silk', '실크'], ['Cotton', '코튼'], ['Polyester', '폴리에스터'], ['Rayon', '레이온'], ['Linen', '린넨'], ['Angora', '앙고라'], ['Elastane', '엘라스테인'], ['Spandex', '스판'], ['Nep', '네프']];
@@ -650,22 +845,39 @@ async function api(path, opts = {}) {
 
 async function boot() {
   S.demo = false;
+  const token = ++bootToken;
+  const cached = readCache();
+  if (cached) {
+    /* 저장된 화면을 먼저 즉시 그린 뒤, 최신 데이터는 뒤에서 받아 다시 그린다 */
+    applyServerData(cached);
+    $('#app').hidden = false;
+  }
   try {
     const d = await api('/knitting/bootstrap');
-    S.data = d;
-    S.detailCache = {};
-    renderAll();
+    if (token !== bootToken) return 'stale';
+    if (activeWrites > 0) { resyncAfterWrites = true; return 'ok'; }
+    applyServerData(d);
+    writeCache();
+    clearCacheBanner();
+    return 'ok';
   } catch (err) {
-    if (err.code === 401) { showGate('열람 키가 맞지 않아요. 다시 넣어 주세요.'); return; }
+    if (token !== bootToken) return 'stale';
+    if (err.code === 401) { showGate('열람 키가 맞지 않아요. 다시 넣어 주세요.'); return 'auth'; }
+    if (cached) {
+      showCacheBanner('최신 기록을 불러오지 못해 마지막으로 저장된 화면을 보여 주고 있어요.');
+      return 'cached';
+    }
     loadDemo(err.code === 404 || /not|404|새 코드/i.test(err.message)
       ? 'Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록이 떠요.'
       : '노션 Worker 에 연결하지 못했어요 — 아직 Deploy 전이거나 네트워크 문제예요. 지금은 예시 데이터로 보고 있어요.');
+    return 'demo';
   }
 }
 
 function loadDemo(msg) {
   S.demo = true; S.key = DEMO_KEY;
   S.data = demoData();
+  S.detailCache = {};
   renderAll();
   $('#banner').innerHTML = '<div class="banner"><b>예시 화면</b> · ' + esc(msg || '노션 연결 전이라 예시 데이터로 보고 있어요.') + '</div>';
 }
@@ -817,7 +1029,11 @@ function renderAll() {
   renderCalcShell();
 }
 
-function stepsOf(pid) { return (S.data.steps && S.data.steps[pid]) || []; }
+function stepsOf(pid) {
+  const c = canonPid(pid);
+  const all = S.data.steps || {};
+  return all[c] || all[pid] || [];
+}
 function checkedCount(steps) { return steps.filter((s) => s.checked).length; }
 function nextStepOf(steps) { return steps.find((s) => !s.checked) || null; }
 function barHtml(steps) {
@@ -982,34 +1198,81 @@ function renderSwatch() {
     </button>`).join('') : `<div class="swempty">아직 없어요 — 스와치처럼 가벼운 할 일을 한 줄 적어 두면 여기에 모여요.</div>`;
 }
 async function toggleKnitTodo(id, done) {
-  const t = (S.data.todos || []).find((x) => x.id === id);
+  const t = findTodo(id);
   if (!t) return;
+  const doneOn = done ? todayIso() : '';
   if (S.demo) {
-    t.done = done; t.doneOn = done ? todayIso() : '';
+    t.done = done; t.doneOn = doneOn;
     renderSwatch();
     toast('예시 화면이라 저장되지 않아요');
     return;
   }
-  await act(async () => { await api('/knitting/todo/' + id, { method: 'PATCH', body: JSON.stringify({ done }) }); await reload(); }, done ? '해냈어요' : '되돌렸어요');
+  optimisticValue('todo:toggle:' + id, {
+    value: { done, doneOn },
+    get: () => { const x = findTodo(id); return { done: !!(x && x.done), doneOn: x ? (x.doneOn || '') : '' }; },
+    set: (v) => { const x = findTodo(id); if (x) { x.done = v.done; x.doneOn = v.doneOn; } },
+    render: renderSwatch,
+    request: async () => {
+      const realId = await resolveTodoId(id);
+      if (!realId) throw new Error('할 일 저장을 기다리지 못했어요');
+      return api('/knitting/todo/' + realId, { method: 'PATCH', body: JSON.stringify({ done }) });
+    },
+    okMsg: done ? '해냈어요' : '되돌렸어요',
+    failMsg: '할 일을 바꾸지 못했어요',
+  });
 }
 async function addKnitTodo(title) {
   const t = String(title || '').trim();
-  if (!t) { toast('한 줄 메모를 먼저 적어 주세요'); const i = $('#swatchInput'); if (i) i.focus(); return; }
+  const input = $('#swatchInput');
+  if (!t) { toast('한 줄 메모를 먼저 적어 주세요'); if (input) input.focus(); return; }
   if (S.demo) {
     (S.data.todos = S.data.todos || []).unshift({
       id: 'demo-t' + Date.now(), title: t, category: '기타', due: todayIso(), done: false, doneOn: '',
       source: '직접 추가', url: '', edited: new Date().toISOString(), knit: true,
     });
     renderSwatch();
-    const i = $('#swatchInput'); if (i) { i.value = ''; i.focus(); }
+    if (input) { input.value = ''; input.focus(); }
     toast('예시 화면이라 저장되지 않아요');
     return;
   }
-  await act(async () => {
-    await api('/knitting/todo', { method: 'POST', body: JSON.stringify({ title: t }) });
-    await reload();
-    const i = $('#swatchInput'); if (i) { i.value = ''; i.focus(); }
-  }, '가벼운 할 일로 담았어요');
+  const id = tempId('tmp-todo-');
+  let resolveId;
+  todoIdWaiters.set(id, { promise: new Promise((r) => { resolveId = r; }) });
+  const temp = {
+    id, title: t, category: '기타', due: todayIso(), done: false, doneOn: '',
+    source: '직접 추가', url: '', edited: new Date().toISOString(), knit: true,
+  };
+  (S.data.todos = S.data.todos || []).unshift(temp);
+  renderSwatch();
+  if (input) { input.value = ''; input.focus(); }
+  writeCache();
+  beginWrite();
+  toast('가벼운 할 일로 담았어요');
+  try {
+    const r = await api('/knitting/todo', { method: 'POST', body: JSON.stringify({ title: t }) });
+    const realId = (r && r.id) || (r && r.item && r.item.id) || '';
+    const idx = (S.data.todos || []).findIndex((x) => x.id === id);
+    if (idx >= 0) {
+      if (realId) {
+        const cur = S.data.todos[idx];
+        /* 추가 직후 사용자가 바로 체크했을 수 있는 done 상태는 로컬 낙관값을 유지한다 */
+        S.data.todos[idx] = { ...cur, ...(r.item || {}), id: realId, knit: true, done: cur.done, doneOn: cur.doneOn };
+      }
+    }
+    if (realId) { todoIdAliases.set(id, realId); resolveId(realId); }
+    else { resolveId(null); resyncAfterWrites = true; }
+    renderSwatch();
+    writeCache();
+  } catch (err) {
+    S.data.todos = (S.data.todos || []).filter((x) => x.id !== id);
+    resolveId(null);
+    renderSwatch();
+    writeCache();
+    if (input && !input.value) input.value = t;
+    showWriteError(err, '할 일을 담지 못했어요');
+  } finally {
+    endWrite();
+  }
 }
 
 /* ---------- 2. 도안·실 ---------- */
@@ -1103,6 +1366,8 @@ function openSheet(html) {
   parkTools();
   $('#sheet').innerHTML = html;
   $('#sheet').dataset.proj = '';
+  delete $('#sheet').dataset.pat;
+  delete $('#sheet').dataset.yarn;
   openSheetEl();
 }
 function openSheetEl() {
@@ -1120,9 +1385,33 @@ function closeSheet() {
 /* 작품 상세 시트가 열려 있으면 단계 체크·삭제 뒤에도 같은 자리에서 새로 그린다 */
 function refreshProjSheet(pid) {
   const sh = $('#sheet');
-  if (!sh || !sh.classList.contains('on') || sh.dataset.proj !== pid) return;
+  const c = canonPid(pid);
+  if (!sh || !sh.classList.contains('on') || (sh.dataset.proj !== pid && sh.dataset.proj !== c)) return;
   const top = sh.scrollTop;
+  const ae = document.activeElement;
+  const activeId = ae && sh.contains(ae) && ae.id ? ae.id : '';
+  const selStart = activeId && ae.selectionStart != null ? ae.selectionStart : null;
+  const selEnd = activeId && ae.selectionEnd != null ? ae.selectionEnd : null;
+  const edits = {};
+  $$('input[id],textarea[id]', sh).forEach((el) => { if (el.type !== 'checkbox' && el.type !== 'radio' && el.type !== 'file') edits[el.id] = el.value; });
   openProjectDetail(pid);
+  Object.keys(edits).forEach((id) => { const el = $('#' + id, sh); if (el) el.value = edits[id]; });
+  if (activeId) {
+    const el = $('#' + activeId, sh);
+    if (el && el.focus) {
+      try {
+        el.focus({ preventScroll: true });
+        if (selStart != null && el.setSelectionRange) el.setSelectionRange(selStart, selEnd);
+      } catch (e) {}
+    }
+  }
+  sh.scrollTop = top;
+}
+function refreshPatternSheet(pid) {
+  const sh = $('#sheet');
+  if (!sh || !sh.classList.contains('on') || sh.dataset.pat !== pid) return;
+  const top = sh.scrollTop;
+  openPatternDetail(pid);
   sh.scrollTop = top;
 }
 
@@ -1200,6 +1489,7 @@ function openPatternDetail(id) {
       : `<button class="gpbtn" data-owned="${p.id}:1">샀어요 · 보유로</button>`}
     ${p.url ? `<a class="gpbtn" href="${esc(p.url)}" target="_blank" rel="noopener">도안 보기 ↗</a>` : ''}
   `);
+  $('#sheet').dataset.pat = id;
 }
 
 /* ---------- 실 상세 ---------- */
@@ -1235,6 +1525,7 @@ function openYarnDetail(id) {
     <button class="gpbtn" data-tomatch="${esc(y.name)}">이 실로 뜰 도안 찾기 →</button>
     <button class="gpbtn" data-closesheet>닫기</button>
   `);
+  $('#sheet').dataset.yarn = id;
 }
 
 /* ---------- 📄 작품 상세 (단계 · 코멘트 · 스펙 · 사진) ---------- */
@@ -1282,6 +1573,7 @@ function detailRows(p) {
 }
 
 function openProjectDetail(id) {
+  id = canonPid(id);
   const p = findProj(id);
   if (!p) return;
   const st = stOf(p);
@@ -1341,6 +1633,7 @@ function openProjectDetail(id) {
 async function loadDetailPhotos(id) {
   const box = $('#detailPhotos');
   if (!box) return;
+  if (String(id).startsWith('tmp-')) { renderPhotos(box, [], '프로젝트를 만드는 중이에요.'); return; }
   let photos = [];
   if (S.demo) {
     photos = ((S.data.photos && S.data.photos[id]) || []).map((u, i) => ({ url: u, caption: i % 2 ? '치수 도식' : '완성 사진', kind: i % 2 ? 'size' : 'photo' }));
@@ -1388,65 +1681,191 @@ async function act(fn, okMsg) {
 function reload() { if (S.demo) { renderAll(); return; } return boot(); }
 
 /* ---------- 단계 ---------- */
+function ensureSteps(pid) {
+  const c = canonPid(pid);
+  S.data.steps = S.data.steps || {};
+  if (!Array.isArray(S.data.steps[c])) S.data.steps[c] = [];
+  return S.data.steps[c];
+}
 async function toggleStep(pid, sid, checked) {
+  const cpid = canonPid(pid);
+  const s = findStep(cpid, sid);
+  const p = findProj(cpid);
+  if (!s || !p) return;
+  const steps = stepsOf(cpid);
+  const allCheckedAfter = steps.length > 0 && steps.every((x) => (x === s || x.id === s.id) ? checked : !!x.checked);
+  const autoAfter = checked && p.status === '진행중' && allCheckedAfter && steps.some((x) => phaseOf(x.text) === 'finish');
+  const prevStatus = p.status, prevDone = p.done;
+  const value = { checked: !!checked, status: autoAfter ? '진행완료' : p.status, done: autoAfter ? todayIso() : p.done };
   if (S.demo) {
-    const s = stepsOf(pid).find((x) => x.id === sid); if (s) s.checked = checked;
-    maybeAutoComplete(pid);
-    renderAll();
-    refreshProjSheet(pid);
-    toast('예시 화면이라 저장되지 않아요');
+    s.checked = checked;
+    if (autoAfter) { p.status = '진행완료'; p.done = value.done; }
+    renderAll(); refreshProjSheet(pid);
+    toast(autoAfter ? '마무리까지 끝나 완료로 옮겼어요 · 예시 화면' : '예시 화면이라 저장되지 않아요');
     return;
   }
-  await act(async () => {
-    await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'PATCH', body: JSON.stringify({ checked }) });
-    await reload();
-    if (checked) await maybeAutoComplete(pid);
+  const render = () => { renderAll(); refreshProjSheet(pid); };
+  optimisticValue('step:' + cpid + ':' + sid, {
+    value,
+    get: () => {
+      const curP = findProj(cpid), curS = findStep(cpid, sid);
+      return { checked: !!(curS && curS.checked), status: curP ? curP.status : '', done: curP ? (curP.done || '') : '' };
+    },
+    set: (v) => {
+      const curP = findProj(cpid), curS = findStep(cpid, sid);
+      if (curS) curS.checked = !!v.checked;
+      if (curP) { curP.status = v.status; curP.done = v.done; }
+    },
+    render,
+    request: async () => {
+      const realPid = await resolveProjectId(cpid);
+      if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+      const realSid = await resolveStepId(sid);
+      if (!realSid) throw new Error('단계 저장을 기다리지 못했어요');
+      const r = await api(`/knitting/project/${realPid}/steps/${realSid}`, { method: 'PATCH', body: JSON.stringify({ checked }) });
+      if (autoAfter) {
+        try {
+          await api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate: value.done }) });
+        } catch (err) {
+          /* 단계 체크는 저장됐으니 체크는 유지하고, 자동 완료 상태만 되돌린다 */
+          const curP = findProj(cpid);
+          if (curP) { curP.status = prevStatus; curP.done = prevDone; }
+          value.status = prevStatus; value.done = prevDone;
+          renderAll(); refreshProjSheet(pid); writeCache();
+          showWriteError(err, '완료로 옮기지 못했어요');
+        }
+      }
+      return r;
+    },
+    okMsg: autoAfter ? '마무리까지 끝나 완료 아카이브로 옮겼어요' : '',
+    failMsg: '단계 체크를 저장하지 못했어요',
   });
-  refreshProjSheet(pid);
 }
 
 /* 마무리 단계까지 전부 체크하면 완료 아카이브로 넘긴다 */
 async function maybeAutoComplete(pid) {
-  const p = findProj(pid);
-  const steps = stepsOf(pid);
+  const cpid = canonPid(pid);
+  const p = findProj(cpid);
+  const steps = stepsOf(cpid);
   if (!p || p.status !== '진행중' || !steps.length) return false;
   if (!steps.every((s) => s.checked)) return false;
   if (!steps.some((s) => phaseOf(s.text) === 'finish')) return false;
-  if (S.demo) {
-    p.status = '진행완료'; p.done = todayIso();
-    toast('마무리까지 끝나 완료로 옮겼어요');
+  const doneDate = todayIso();
+  if (S.demo) { p.status = '진행완료'; p.done = doneDate; renderAll(); refreshProjSheet(pid); return true; }
+  const prevStatus = p.status, prevDone = p.done;
+  p.status = '진행완료'; p.done = doneDate;
+  renderAll(); refreshProjSheet(pid); writeCache();
+  beginWrite();
+  try {
+    const realPid = await resolveProjectId(cpid);
+    if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+    await api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate }) });
+    toast('마무리까지 끝나 완료 아카이브로 옮겼어요');
     return true;
-  }
-  await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행완료', doneDate: todayIso() }) });
-  await reload();
-  toast('마무리까지 끝나 완료 아카이브로 옮겼어요');
-  return true;
+  } catch (err) {
+    p.status = prevStatus; p.done = prevDone;
+    renderAll(); refreshProjSheet(pid); writeCache();
+    showWriteError(err, '완료로 옮기지 못했어요');
+    return false;
+  } finally { endWrite(); }
 }
 
 async function addSteps(pid, texts) {
   const list = (texts || []).map((t) => String(t || '').trim()).filter(Boolean);
   if (!list.length) return;
   if (S.demo) {
-    (S.data.steps[pid] = S.data.steps[pid] || []);
-    list.forEach((t) => S.data.steps[pid].push({ id: 'demo-s' + Math.random().toString(36).slice(2, 8), text: t, checked: false }));
+    const arr = ensureSteps(pid);
+    list.forEach((t) => arr.push({ id: 'demo-s' + Math.random().toString(36).slice(2, 8), text: t, checked: false }));
     S.newStepFor = null; closeSheet(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return;
   }
-  await act(async () => {
+  const cpid = canonPid(pid);
+  const arr = ensureSteps(cpid);
+  const temps = list.map((t) => ({ id: tempId('tmp-s-'), text: t, checked: false }));
+  const resolvers = temps.map((s) => {
+    let resolve;
+    const promise = new Promise((r) => { resolve = r; });
+    stepIdWaiters.set(s.id, { promise });
+    return resolve;
+  });
+  temps.forEach((s) => arr.push(s));
+  S.newStepFor = null;
+  closeSheet();
+  renderAll();
+  writeCache();
+  beginWrite();
+  toast(list.length > 1 ? list.length + '개 단계를 넣었어요' : '단계를 추가했어요');
+  try {
+    const realPid = await resolveProjectId(cpid);
+    if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+    let ids = [];
     try {
-      await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ steps: list }) });
+      const r = await api(`/knitting/project/${realPid}/steps`, { method: 'POST', body: JSON.stringify({ steps: list }) });
+      ids = Array.isArray(r && r.ids) ? r.ids.slice() : [];
+      if (!ids.length && r && r.id) ids = [r.id];
     } catch (err) {
       /* 아직 새 Worker 로 Deploy 하기 전(한 줄만 받는 옛 판)이면 한 줄씩 넣어 본다 */
       if (list.length === 1) throw err;
-      for (const t of list) await api(`/knitting/project/${pid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) });
+      for (const t of list) {
+        const r = await api(`/knitting/project/${realPid}/steps`, { method: 'POST', body: JSON.stringify({ text: t }) });
+        ids.push((r && (r.id || (r.ids && r.ids[0]))) || '');
+      }
     }
-    S.newStepFor = null; closeSheet(); await reload();
-  }, list.length > 1 ? list.length + '개 단계를 넣었어요' : '단계를 추가했어요');
+    temps.forEach((tmp, i) => {
+      const real = ids[i] || '';
+      const cur = ensureSteps(realPid).find((s) => s.id === tmp.id || s._tmpId === tmp.id);
+      if (cur && real) { cur.id = real; cur._tmpId = tmp.id; stepIdAliases.set(tmp.id, real); }
+      resolvers[i](real || null);
+      stepIdWaiters.delete(tmp.id);
+    });
+    if (ids.some((x) => !x)) resyncAfterWrites = true;
+    renderAll(); refreshProjSheet(pid);
+    writeCache();
+  } catch (err) {
+    const now = ensureSteps(cpid);
+    const ids0 = new Set(temps.map((x) => x.id));
+    const keep = now.filter((s) => !ids0.has(s.id) && !ids0.has(s._tmpId));
+    now.splice(0, now.length, ...keep);
+    if (!findProj(cpid) && S.data.steps) delete S.data.steps[cpid];
+    temps.forEach((tmp, i) => { resolvers[i](null); stepIdWaiters.delete(tmp.id); });
+    renderAll(); refreshProjSheet(pid); writeCache();
+    showWriteError(err, '단계를 넣지 못했어요');
+  } finally { endWrite(); }
 }
 
 async function delStep(pid, sid) {
-  if (S.demo) { S.data.steps[pid] = stepsOf(pid).filter((s) => s.id !== sid); renderAll(); refreshProjSheet(pid); return; }
-  await act(async () => { await api(`/knitting/project/${pid}/steps/${sid}`, { method: 'DELETE' }); await reload(); });
-  refreshProjSheet(pid);
+  const cpid = canonPid(pid);
+  const s = findStep(cpid, sid);
+  if (!s) return;
+  if (S.demo) { const arr = ensureSteps(cpid); const i = arr.indexOf(s); if (i >= 0) arr.splice(i, 1); renderAll(); refreshProjSheet(pid); return; }
+  optimisticValue('step:' + cpid + ':' + sid, {
+    value: null,
+    get: () => {
+      const cur = findStep(cpid, sid);
+      if (!cur) return null;
+      const arr = stepsOf(cpid);
+      return { index: Math.max(0, arr.indexOf(cur)), step: { ...cur } };
+    },
+    set: (v) => {
+      const arr = ensureSteps(cpid);
+      const targetId = canonStepId(sid);
+      const idx = arr.findIndex((x) => x.id === sid || x.id === targetId || x._tmpId === sid || (v && v.step && (x.id === v.step.id || x._tmpId === v.step.id)));
+      if (v === null) { if (idx >= 0) arr.splice(idx, 1); return; }
+      if (idx < 0 && v && v.step) {
+        const restored = { ...v.step };
+        if (canonStepId(restored.id)) restored.id = canonStepId(restored.id);
+        arr.splice(Math.min(v.index, arr.length), 0, restored);
+      }
+    },
+    render: () => { renderAll(); refreshProjSheet(pid); },
+    request: async () => {
+      const realPid = await resolveProjectId(cpid);
+      if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+      const realSid = await resolveStepId(sid);
+      if (!realSid) throw new Error('단계 저장을 기다리지 못했어요');
+      return api(`/knitting/project/${realPid}/steps/${realSid}`, { method: 'DELETE' });
+    },
+    failMsg: '단계를 지우지 못했어요',
+  });
 }
 
 /* ---------- 템플릿 시트 ---------- */
@@ -1507,21 +1926,34 @@ async function saveMemo(kind, id) {
   const ta = $('#memoInput');
   if (!ta) return;
   const text = ta.value.trim();
+  const setMemo = (t) => {
+    if (kind === 'project') { const p = findProj(id); if (p) p.note = t; }
+    else if (kind === 'pattern') { const p = findPat(id); if (p) p.comment = t; }
+    else { const y = findYarn(id); if (y) y.review = t; }
+  };
   if (S.demo) {
-    if (kind === 'project') { const p = findProj(id); if (p) p.note = text; }
-    else if (kind === 'pattern') { const p = findPat(id); if (p) p.comment = text; }
-    else { const y = findYarn(id); if (y) y.review = text; }
+    setMemo(text);
     closeSheet(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return;
   }
-  await act(async () => {
-    if (kind === 'project') {
-      await api('/knitting/project/' + id, { method: 'PATCH', body: JSON.stringify({ note: text }) });
-    } else {
+  const cid = kind === 'project' ? canonPid(id) : id;
+  closeSheet();
+  optimisticValue('memo:' + kind + ':' + cid, {
+    value: text,
+    get: () => memoOf(kind, id) || '',
+    set: setMemo,
+    render: renderAll,
+    request: async () => {
+      if (kind === 'project') {
+        const realPid = await resolveProjectId(cid);
+        if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+        return api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify({ note: text }) });
+      }
       const path = kind === 'pattern' ? '/knitting/pattern/' + id : '/knitting/yarn/' + id;
-      await api(path, { method: 'PATCH', body: JSON.stringify({ comment: text }) });
-    }
-    closeSheet(); await reload();
-  }, text ? '코멘트를 저장했어요' : '코멘트를 지웠어요');
+      return api(path, { method: 'PATCH', body: JSON.stringify({ comment: text }) });
+    },
+    okMsg: text ? '코멘트를 저장했어요' : '코멘트를 지웠어요',
+    failMsg: '코멘트를 저장하지 못했어요',
+  });
 }
 
 /* ---------- 🧶 완성 기록 ---------- */
@@ -1594,51 +2026,105 @@ function sheetFinish(id, mode) {
   `);
 }
 async function saveFinish(id, mode) {
-  const p = findProj(id);
+  const cid = canonPid(id);
+  const p = findProj(cid);
   if (!p) return;
   const m = num($('#finM').value), g = num($('#finG').value);
   const note = ($('#finNote').value || '').trim();
   const size = sizeText($('#finSizeBefore').value, $('#finSizeAfter').value);
   if (size.length > 200) { toast('치수는 합쳐 200자까지 저장돼요 — 조금 줄여 주세요'); return; }
+  const doneDate = todayIso();
   if (S.demo) {
     p.usedM = m; p.usedG = g; p.note = note; p.doneSize = size;
-    if (mode === 'done') { p.status = '진행완료'; p.done = todayIso(); }
+    if (mode === 'done') { p.status = '진행완료'; p.done = doneDate; }
     S.finPhoto = null; closeSheet(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return;
   }
-  await act(async () => {
-    const body = { usedM: m, usedG: g, note, doneSize: size };
-    if (mode === 'done') { body.status = '진행완료'; body.doneDate = todayIso(); }
-    await api('/knitting/project/' + id, { method: 'PATCH', body: JSON.stringify(body) });
-    if (S.finPhoto) {
-      await api(`/knitting/project/${id}/photo`, { method: 'POST', body: JSON.stringify({ data: S.finPhoto, caption: '완성' }) });
-      S.finPhoto = null;
-    }
-    closeSheet(); await reload();
-  }, mode === 'done' ? '완료로 옮겼어요' : '완성 정보를 저장했어요');
+  const photoData = S.finPhoto;
+  S.finPhoto = null;
+  closeSheet();
+  optimisticValue('finish:' + cid, {
+    value: { usedM: m, usedG: g, note, doneSize: size, status: mode === 'done' ? '진행완료' : p.status, done: mode === 'done' ? doneDate : (p.done || '') },
+    get: () => { const x = findProj(cid); return x ? { usedM: x.usedM, usedG: x.usedG, note: x.note || '', doneSize: x.doneSize || '', status: x.status || '', done: x.done || '' } : {}; },
+    set: (v) => { const x = findProj(cid); if (x) { x.usedM = v.usedM; x.usedG = v.usedG; x.note = v.note; x.doneSize = v.doneSize; x.status = v.status; x.done = v.done; } },
+    render: renderAll,
+    request: async () => {
+      const realPid = await resolveProjectId(cid);
+      if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+      const body = { usedM: m, usedG: g, note, doneSize: size };
+      if (mode === 'done') { body.status = '진행완료'; body.doneDate = doneDate; }
+      const r = await api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify(body) });
+      if (photoData) {
+        try {
+          const pr = await api(`/knitting/project/${realPid}/photo`, { method: 'POST', body: JSON.stringify({ data: photoData, caption: '완성' }) });
+          if (pr.url) (S.data.photos[realPid] = S.data.photos[realPid] || []).push(pr.url);
+          if (S.detailCache) S.detailCache[realPid] = null;
+          writeCache();
+          const sh = $('#sheet');
+          if (sh && sh.classList.contains('on') && sh.dataset.proj === realPid) loadDetailPhotos(realPid);
+        } catch (photoErr) {
+          showWriteError(photoErr, '완성 사진을 올리지 못했어요');
+        }
+      }
+      return r;
+    },
+    okMsg: mode === 'done' ? '완료로 옮겼어요' : '완성 정보를 저장했어요',
+    failMsg: '완성 정보를 저장하지 못했어요',
+  });
 }
 
 async function startProject(pid) {
-  const p = findProj(pid);
+  const cpid = canonPid(pid);
+  const p = findProj(cpid);
   if (!p) return;
-  if (S.demo) { p.status = '진행중'; p.start = todayIso(); renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: todayIso() }) }); await reload(); }, '시작했어요 · 작업실로 옮겼어요');
+  const start = todayIso();
+  if (S.demo) { p.status = '진행중'; p.start = start; renderAll(); refreshProjSheet(cpid); toast('예시 화면이라 저장되지 않아요'); return; }
+  optimisticValue('project:' + cpid + ':start', {
+    value: { status: '진행중', start },
+    get: () => { const x = findProj(cpid); return { status: x ? x.status : '', start: x ? (x.start || '') : '' }; },
+    set: (v) => { const x = findProj(cpid); if (x) { x.status = v.status; x.start = v.start; } },
+    render: () => { renderAll(); refreshProjSheet(pid); },
+    request: async () => {
+      const realPid = await resolveProjectId(cpid);
+      if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+      return api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify({ status: '진행중', startDate: start }) });
+    },
+    okMsg: '시작했어요 · 작업실로 옮겼어요',
+    failMsg: '시작하지 못했어요',
+  });
 }
 async function setProjectStatus(pid, status, okMsg) {
-  const p = findProj(pid);
+  const cpid = canonPid(pid);
+  const p = findProj(cpid);
   if (!p) return;
-  if (S.demo) { p.status = status; renderAll(); refreshProjSheet(pid); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => { await api('/knitting/project/' + pid, { method: 'PATCH', body: JSON.stringify({ status }) }); await reload(); }, okMsg);
-  refreshProjSheet(pid);
+  if (S.demo) { p.status = status; renderAll(); refreshProjSheet(cpid); toast('예시 화면이라 저장되지 않아요'); return; }
+  optimisticValue('project:' + cpid + ':status', {
+    value: status,
+    get: () => { const x = findProj(cpid); return x ? (x.status || '') : ''; },
+    set: (v) => { const x = findProj(cpid); if (x) x.status = v; },
+    render: () => { renderAll(); refreshProjSheet(pid); },
+    request: async () => {
+      const realPid = await resolveProjectId(cpid);
+      if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+      return api('/knitting/project/' + realPid, { method: 'PATCH', body: JSON.stringify({ status }) });
+    },
+    okMsg,
+    failMsg: '상태를 바꾸지 못했어요',
+  });
 }
 async function setPatternOwned(pid, owned) {
   const p = findPat(pid);
   if (!p) return;
-  if (S.demo) { p.owned = !!owned; renderAll(); toast('예시 화면이라 저장되지 않아요'); return; }
-  await act(async () => {
-    const r = await api('/knitting/pattern/' + pid, { method: 'PATCH', body: JSON.stringify({ owned: !!owned }) });
-    await reload();
-    if (r && r.owned === undefined) toast('Worker 를 새 코드로 Deploy 하면 여기서 바로 바뀌어요');
-  }, owned ? '보유 도안으로 옮겼어요' : '위시로 되돌렸어요');
+  if (S.demo) { p.owned = !!owned; renderAll(); refreshPatternSheet(pid); toast('예시 화면이라 저장되지 않아요'); return; }
+  optimisticValue('pattern:' + pid + ':owned', {
+    value: !!owned,
+    get: () => { const x = findPat(pid); return !!(x && x.owned); },
+    set: (v) => { const x = findPat(pid); if (x) x.owned = !!v; },
+    render: () => { renderAll(); refreshPatternSheet(pid); },
+    request: () => api('/knitting/pattern/' + pid, { method: 'PATCH', body: JSON.stringify({ owned: !!owned }) }),
+    okMsg: owned ? '보유 도안으로 옮겼어요' : '위시로 되돌렸어요',
+    failMsg: '도안 보유 상태를 바꾸지 못했어요',
+    onSuccess: (r) => { if (r && r.owned === undefined) toast('Worker 를 새 코드로 Deploy 하면 여기서 바로 바뀌어요'); },
+  });
 }
 
 /* ---------- 사진 ---------- */
@@ -1664,15 +2150,25 @@ function shrinkImage(file, maxSide = 960, quality = 0.68) {
 }
 async function uploadPhoto(pid, file) {
   toast('사진을 줄이는 중…');
-  const data = await shrinkImage(file);
-  if (!data) throw new Error('사진을 줄이지 못했어요');
+  const cpid = canonPid(pid);
+  let data;
+  try { data = await shrinkImage(file); } catch (err) { toast(err.message || '사진을 읽지 못했어요'); return; }
+  if (!data) { toast('사진을 줄이지 못했어요'); return; }
   if (S.demo) { toast('예시 화면에서는 저장되지 않아요'); return; }
-  await act(async () => {
-    const r = await api(`/knitting/project/${pid}/photo`, { method: 'POST', body: JSON.stringify({ data, caption: '' }) });
-    if (r.url) { (S.data.photos[pid] = S.data.photos[pid] || []).push(r.url); }
-    S.detailCache[pid] = null;
-    await reload();
-  }, '사진을 노션에 올렸어요');
+  beginWrite();
+  try {
+    const realPid = await resolveProjectId(cpid);
+    if (!realPid) throw new Error('프로젝트 저장을 기다리지 못했어요');
+    const r = await api(`/knitting/project/${realPid}/photo`, { method: 'POST', body: JSON.stringify({ data, caption: '' }) });
+    if (r && r.url) { (S.data.photos[realPid] = S.data.photos[realPid] || []).push(r.url); }
+    if (S.detailCache) S.detailCache[realPid] = null;
+    writeCache();
+    const sh = $('#sheet');
+    if (sh && sh.classList.contains('on') && sh.dataset.proj === realPid) loadDetailPhotos(realPid);
+    toast('사진을 노션에 올렸어요');
+  } catch (err) {
+    showWriteError(err, '사진을 올리지 못했어요');
+  } finally { endWrite(); }
 }
 
 /* ---------- 도안에서 바로 프로젝트 시작 (POST /knitting/project) ---------- */
@@ -1711,8 +2207,8 @@ async function startFromPattern(pid) {
     toast('이미 작업실에 있는 작품이에요');
     return;
   }
+  const payload = patternStartPayload(p);
   if (S.demo) {
-    const payload = patternStartPayload(p);
     S.data.projects.unshift({
       id: 'demo-' + Date.now(), title: base, artist: p.designer || '', status: '진행중', type: payload.type,
       size: '', start: todayIso(), done: '', origYarn: payload.origYarn, origNeedle: payload.origNeedle,
@@ -1723,23 +2219,54 @@ async function startFromPattern(pid) {
     return;
   }
   S.starting = true;
-  const btn = $('#ctaStart');
-  if (btn) { btn.disabled = true; btn.textContent = '프로젝트 만드는 중…'; }
-  try {
-    await api('/knitting/project', { method: 'POST', body: JSON.stringify(patternStartPayload(p)) });
-  } catch (err) {
-    S.starting = false;
-    if (btn) { btn.disabled = false; btn.textContent = '이 도안으로 뜨개 시작하기'; }
-    if (err.code === 401) { showGate('다시 열람 키를 넣어 주세요.'); return; }
-    if (err.code === 404) { toast('아직 새 Worker 가 Deploy 전이에요 — 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 바로 시작할 수 있어요'); return; }
-    toast(err.message || '프로젝트를 시작하지 못했어요');
-    return;
-  }
-  S.starting = false;
+  const temp = tempId('tmp-p-');
+  let resolvePid;
+  projectIdWaiters.set(temp, { promise: new Promise((r) => { resolvePid = r; }) });
+  const optimistic = {
+    id: temp, title: base, artist: p.designer || '', category: p.category || '', status: '진행중', type: payload.type,
+    size: '', start: payload.startDate, done: '', origYarn: payload.origYarn, origNeedle: payload.origNeedle,
+    origFiber: payload.origFiber, origAmount: payload.origAmount, subYarn: '', subNeedle: '', note: '',
+    doneSize: '', usedText: '', url: '', designSize: payload.designSize,
+  };
+  (S.data.projects = S.data.projects || []).unshift(optimistic);
+  S.data.steps = S.data.steps || {};
+  S.data.steps[temp] = [];
+  S.data.photos = S.data.photos || {};
+  S.data.photos[temp] = [];
   closeSheet();
   switchTab('studio');
-  await reload();
+  renderAll();
+  writeCache();
+  beginWrite();
   toast('‘' + base + '’을 작업실에 새 프로젝트로 올렸어요');
+  try {
+    const r = await api('/knitting/project', { method: 'POST', body: JSON.stringify(payload) });
+    const realId = (r && r.id) || (r && r.item && r.item.id) || '';
+    if (!realId) throw new Error('새 프로젝트 ID를 받지 못했어요');
+    const sh = $('#sheet');
+    const openOnTemp = sh && sh.classList.contains('on') && sh.dataset.proj === temp;
+    remapProjectId(temp, realId, (r && r.item) || {});
+    projectIdAliases.set(temp, realId);
+    resolvePid(realId);
+    projectIdWaiters.delete(temp);
+    renderAll();
+    if (openOnTemp) { sh.dataset.proj = realId; refreshProjSheet(realId); }
+    writeCache();
+    S.starting = false;
+  } catch (err) {
+    S.data.projects = (S.data.projects || []).filter((x) => x.id !== temp);
+    if (S.data.steps) delete S.data.steps[temp];
+    if (S.data.photos) delete S.data.photos[temp];
+    resolvePid(null);
+    projectIdWaiters.delete(temp);
+    S.starting = false;
+    const sh = $('#sheet');
+    if (sh && sh.classList.contains('on') && sh.dataset.proj === temp) closeSheet();
+    renderAll();
+    writeCache();
+    if (err && err.code === 404) toast('아직 새 Worker 가 Deploy 전이에요 — 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 바로 시작할 수 있어요');
+    else showWriteError(err, '프로젝트를 시작하지 못했어요');
+  } finally { endWrite(); }
 }
 
 /* ============================================================
@@ -1754,6 +2281,8 @@ function openTool(kind) {
     <div class="sheet-head"><h3>${meta.title}</h3><p class="tiny muted" style="margin:2px 0 0">${meta.sub}</p></div>
     <div id="sheetBody"></div>`;
   $('#sheet').dataset.proj = '';
+  delete $('#sheet').dataset.pat;
+  delete $('#sheet').dataset.yarn;
   const node = $('#tool-' + kind);
   if (node) $('#sheetBody').appendChild(node);
   openSheetEl();
@@ -2104,8 +2633,9 @@ async function tryGate() {
   S.key = k;
   $('#gate').hidden = true;
   $('#banner').innerHTML = '';
-  await boot();
-  if (!S.demo) { localStorage.setItem(KEY_STORE, k); toast('노션과 연결했어요'); }
+  const result = await boot();
+  if (result === 'ok' || result === 'cached') { localStorage.setItem(KEY_STORE, k); toast('노션과 연결했어요'); }
+  else if (result === 'auth') { $('#gate').hidden = false; $('#gateErr').textContent = '열람 키가 맞지 않아요. 다시 넣어 주세요.'; }
   else { $('#gate').hidden = false; $('#gateErr').textContent = '키를 확인했지만 노션 연결이 아직이에요.'; }
 }
 
@@ -2126,7 +2656,7 @@ async function tryGate() {
     S.key = '';
     try {
       const d = await api('/knitting/bootstrap');
-      S.data = d; renderAll();
+      applyServerData(d);
     } catch (err) {
       if (err.code === 401) { showGate(''); }
       else if (err.code === 404) loadDemo('Worker 가 아직 /knitting 새 코드가 아니에요. 노션 「Worker 코드 최신」 페이지에서 Deploy 하면 실제 기록과 열람 키 화면이 나타나요.');
